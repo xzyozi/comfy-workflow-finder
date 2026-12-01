@@ -26,6 +26,12 @@ export function safeFileName(base: string): string {
   return (cleaned === "" ? "workflow" : cleaned).slice(0, 100);
 }
 
+/** 二重の `.json` 拡張子を避けて JSON ファイル名を作る。 */
+export function jsonFileName(base: string): string {
+  const stem = safeFileName(base).replace(/\.json$/i, "");
+  return `${stem === "" ? "workflow" : stem}.json`;
+}
+
 export async function copyText(text: string): Promise<void> {
   await navigator.clipboard.writeText(text);
 }

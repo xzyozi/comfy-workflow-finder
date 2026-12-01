@@ -53,32 +53,51 @@ export function DataPanel() {
   return (
     <section aria-labelledby="data-heading">
       <h2 id="data-heading">データの書き出しと読み込み</h2>
-      <p>
-        取得済み {Object.keys(state.items).length} 件、ワークフロー {Object.keys(state.documents).length} 件、お気に入り・メモ{" "}
-        {Object.keys(state.notes).length} 件、検索履歴 {state.searchHistory.length} 件
-      </p>
-      <div className="actions">
-        <button type="button" onClick={exportState}>
-          書き出す
-        </button>
+      <div className="stats-grid">
+        <div className="stat-card">
+          <span className="stat-value">{Object.keys(state.items).length.toLocaleString("ja-JP")}</span>
+          <span className="stat-label">取得済みモデル</span>
+        </div>
+        <div className="stat-card">
+          <span className="stat-value">{Object.keys(state.documents).length.toLocaleString("ja-JP")}</span>
+          <span className="stat-label">ワークフロー</span>
+        </div>
+        <div className="stat-card">
+          <span className="stat-value">{Object.keys(state.notes).length.toLocaleString("ja-JP")}</span>
+          <span className="stat-label">お気に入り・メモ</span>
+        </div>
+        <div className="stat-card">
+          <span className="stat-value">{state.searchHistory.length.toLocaleString("ja-JP")}</span>
+          <span className="stat-label">検索履歴</span>
+        </div>
       </div>
-      <label>
-        書き出しファイルを読み込む
-        <input type="file" accept="application/json,.json" onChange={importFile} />
-      </label>
-      {message === null ? null : (
-        <p className="status" aria-live="polite">
-          {message}
-        </p>
-      )}
+
+      <div className="data-box">
+        <div className="actions">
+          <button className="btn btn-primary" type="button" onClick={exportState}>
+            書き出す
+          </button>
+        </div>
+        <label className="import-label">
+          書き出しファイルを読み込む
+          <input type="file" accept="application/json,.json" onChange={importFile} />
+        </label>
+        {message === null ? null : (
+          <p className="status" aria-live="polite">
+            {message}
+          </p>
+        )}
+      </div>
+
       <h3>検索履歴</h3>
       {state.searchHistory.length === 0 ? (
-        <p>まだありません。</p>
+        <p className="empty">まだありません。</p>
       ) : (
         <ol className="history">
           {state.searchHistory.map((entry) => (
             <li key={`${entry.recordedAt}-${entry.stopReason}-${entry.itemCount}-${JSON.stringify(entry.conditions)}`}>
-              {entry.recordedAt} ・ {entry.conditions.query ?? "キーワードなし"} ・ {entry.itemCount} 件 ・ {entry.stopReason}
+              {entry.recordedAt} ・ {entry.conditions.query ?? "キーワードなし"}
+              {entry.conditions.nsfw ? "（NSFW含む）" : ""} ・ {entry.itemCount} 件 ・ {entry.stopReason}
             </li>
           ))}
         </ol>

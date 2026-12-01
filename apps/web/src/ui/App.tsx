@@ -4,7 +4,7 @@ import { DataPanel } from "./DataPanel.js";
 import { DetailPanel } from "./DetailPanel.js";
 import { LibraryPanel } from "./LibraryPanel.js";
 import { SearchPanel } from "./SearchPanel.js";
-import { type AppServices, ServicesContext } from "./services.js";
+import { type AppServices, ServicesContext, useAppState } from "./services.js";
 
 type Tab = "search" | "library" | "data";
 
@@ -14,6 +14,17 @@ const TABS: readonly { readonly id: Tab; readonly label: string }[] = [
   { id: "data", label: "データ" },
 ];
 
+function HeaderSummary() {
+  const state = useAppState();
+  const itemCount = Object.keys(state.items).length;
+  const docCount = Object.keys(state.documents).length;
+  return (
+    <span className="header-summary">
+      保存済み {itemCount.toLocaleString("ja-JP")} 件 / ワークフロー {docCount.toLocaleString("ja-JP")} 件
+    </span>
+  );
+}
+
 export function App({ services }: { readonly services: AppServices }) {
   const [tab, setTab] = useState<Tab>("search");
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
@@ -21,8 +32,11 @@ export function App({ services }: { readonly services: AppServices }) {
   return (
     <ServicesContext.Provider value={services}>
       <header className="app-header">
-        <h1>ComfyUI ワークフロー検索</h1>
-        <nav aria-label="画面の切り替え">
+        <div className="header-brand">
+          <h1>ComfyUI ワークフロー検索</h1>
+          <HeaderSummary />
+        </div>
+        <nav className="app-nav" aria-label="画面の切り替え">
           {TABS.map((entry) => (
             <button
               key={entry.id}
@@ -44,7 +58,7 @@ export function App({ services }: { readonly services: AppServices }) {
         </main>
         <aside className="detail" aria-label="詳細">
           {selectedKey === null ? (
-            <p className="empty">一覧から選ぶと、ここに詳細を表示します。</p>
+            <p className="empty">左の一覧から項目を選ぶと、ここに詳細・依存関係・JSON 操作を表示します。</p>
           ) : (
             <DetailPanel unitKey={selectedKey} onClose={() => setSelectedKey(null)} />
           )}

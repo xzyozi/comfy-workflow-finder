@@ -3,10 +3,11 @@ import { useEffect, useState } from "react";
 import { attachArchiveWorkflows, attachImageWorkflows } from "../app/attach.js";
 import type { DocumentRecord, ItemRecord, NoteRecord } from "../state/types.js";
 import { SafeHtml } from "./SafeHtml.js";
-import { copyText, formatJson, safeFileName, saveTextFile } from "./files.js";
+import { copyText, formatJson, jsonFileName, saveTextFile } from "./files.js";
 import { messageOf, useAppState, useServices } from "./services.js";
 
 const CATEGORY_LABELS = { core: "標準", custom: "カスタム", unknown: "パック不明" } as const;
+const CATEGORY_BADGE = { core: "badge badge-muted", custom: "badge badge-ok", unknown: "badge badge-warn" } as const;
 
 function licenseText(item: ItemRecord): { commercial: string; derivatives: string } {
   const { allowCommercialUse, allowDerivatives } = item.license;
@@ -36,27 +37,40 @@ function ItemInfo({ item }: { readonly item: ItemRecord }) {
           referrerPolicy="no-referrer"
         />
       )}
-      <dl>
+      <dl className="meta-grid">
         <dt>作者</dt>
         <dd>{item.creatorUsername ?? "不明"}</dd>
-        <dt>ダウンロード数・評価数</dt>
+        <dt>DL・評価</dt>
         <dd>
-          {item.stats.downloadCount.toLocaleString("ja-JP")} ・ {item.stats.thumbsUpCount.toLocaleString("ja-JP")}
+          {item.stats.downloadCount.toLocaleString("ja-JP")} ・ 👍 {item.stats.thumbsUpCount.toLocaleString("ja-JP")}
         </dd>
         <dt>ベースモデル</dt>
         <dd>{item.baseModels.length > 0 ? item.baseModels.join(", ") : "不明"}</dd>
         <dt>タグ</dt>
-        <dd>{item.tags.length > 0 ? item.tags.join(", ") : "なし"}</dd>
+        <dd>
+          {item.tags.length > 0 ? (
+            <span className="tag-row">
+              {item.tags.map((tag) => (
+                <span key={tag} className="badge badge-muted">
+                  {tag}
+                </span>
+              ))}
+            </span>
+          ) : (
+            "なし"
+          )}
+        </dd>
         <dt>商用利用</dt>
         <dd>{license.commercial}</dd>
         <dt>改変</dt>
         <dd>{license.derivatives}</dd>
+        <dt>元ページ</dt>
+        <dd>
+          <a href={item.pageUrl} target="_blank" rel="noopener noreferrer">
+            Civitai で開く
+          </a>
+        </dd>
       </dl>
-      <p>
-        <a href={item.pageUrl} target="_blank" rel="noopener noreferrer">
-          Civitai の元ページを開く
-        </a>
-      </p>
       {item.descriptionHtml === null ? null : <SafeHtml html={item.descriptionHtml} />}
     </div>
   );
@@ -119,22 +133,31 @@ function VersionActions({ itemKey, item }: { readonly itemKey: string; readonly 
         />
         画像取得時に NSFW（成人向け）を含める
       </label>
-      {item.versions.length === 0 ? <p>バージョンの情報がありません。</p> : null}
+      {item.versions.length === 0 ? <p className="empty">バージョンの情報がありません。</p> : null}
       {item.versions.map((version) => (
         <div className="version" key={version.modelVersionId}>
-          <p>
+          <p className="version-title">
             {version.name}（{version.baseModel ?? "ベースモデル不明"}）
           </p>
-          <button type="button" disabled={busy} onClick={() => fromImages(version.modelVersionId)}>
-            {imageCursors[version.modelVersionId] === undefined ? "画像からワークフローを取り出す" : "画像の続きを取得する"}
-          </button>
-          <ul>
+          <div className="actions">
+            <button className="btn" type="button" disabled={busy} onClick={() => fromImages(version.modelVersionId)}>
+              {imageCursors[version.modelVersionId] === undefined ? "画像からワークフローを取り出す" : "画像の続きを取得する"}
+            </button>
+          </div>
+          <ul className="file-list">
             {version.files.map((file) => (
-              <li key={file.fileId}>
-                {file.name}
-                {file.sizeBytes === null ? "" : `（${Math.ceil(file.sizeBytes / 1024).toLocaleString("ja-JP")} KB）`}
+              <li className="file-row" key={file.fileId}>
+                <span>
+                  {file.name}
+                  {file.sizeBytes === null ? "" : `（${Math.ceil(file.sizeBytes / 1024).toLocaleString("ja-JP")} KB）`}
+                </span>
                 {file.isZip ? (
-                  <button type="button" disabled={busy} onClick={() => fromArchive(version.modelVersionId, file.fileId)}>
+                  <button
+                    className="btn"
+                    type="button"
+                    disabled={busy}
+                    onClick={() => fromArchive(version.modelVersionId, file.fileId)}
+                  >
                     zip の中身を確認する
                   </button>
                 ) : null}
@@ -143,6 +166,7 @@ function VersionActions({ itemKey, item }: { readonly itemKey: string; readonly 
           </ul>
         </div>
       ))}
+      {busy ? <p className="status running">取得中です…</p> : null}
       {message === null ? null : (
         <p className="status" aria-live="polite">
           {message}
@@ -157,7 +181,7 @@ function DocumentView({ document, title }: { readonly document: DocumentRecord; 
   const json = document.uiWorkflow ?? document.apiPrompt;
   const isUi = document.uiWorkflow !== null;
   const { nodes, packs, models } = document.dependencies;
-  const fileName = `${safeFileName(`${title}-${document.docId}`)}.json`;
+  const fileName = jsonFileName(`${title}-${document.docId}`);
 
   const copy = async () => {
     try {
@@ -171,12 +195,16 @@ function DocumentView({ document, title }: { readonly document: DocumentRecord; 
   return (
     <article className="document">
       <h4>{sourceText(document)}</h4>
-      <p>{isUi ? "画面用形式（ComfyUI にそのまま読み込める）" : "実行用形式（ComfyUI の画面には直接読み込めない）"}</p>
+      <p>
+        <span className={isUi ? "badge badge-ok" : "badge badge-warn"}>
+          {isUi ? "画面用形式（ComfyUI にそのまま読み込める）" : "実行用形式（ComfyUI の画面には直接読み込めない）"}
+        </span>
+      </p>
       <div className="actions">
-        <button type="button" onClick={copy}>
+        <button className="btn" type="button" onClick={copy}>
           JSON をコピー
         </button>
-        <button type="button" onClick={() => saveTextFile(fileName, formatJson(json))}>
+        <button className="btn btn-primary" type="button" onClick={() => saveTextFile(fileName, formatJson(json))}>
           JSON を保存
         </button>
       </div>
@@ -197,7 +225,9 @@ function DocumentView({ document, title }: { readonly document: DocumentRecord; 
             <tr key={node.classType}>
               <td>{node.classType}</td>
               <td>{node.packId ?? "パック不明"}</td>
-              <td>{CATEGORY_LABELS[node.category]}</td>
+              <td>
+                <span className={CATEGORY_BADGE[node.category]}>{CATEGORY_LABELS[node.category]}</span>
+              </td>
               <td>{node.count}</td>
             </tr>
           ))}
@@ -231,20 +261,25 @@ function NoteEditor({ targetKey, note }: { readonly targetKey: string; readonly 
   const favorite = note?.favorite === true;
   return (
     <div className="note-editor">
-      <button
-        type="button"
-        aria-pressed={favorite}
-        onClick={() => run(() => store.setFavorite(targetKey, !favorite), favorite ? "お気に入りから外しました" : "お気に入りに追加しました")}
-      >
-        {favorite ? "★ お気に入りから外す" : "☆ お気に入りに追加"}
-      </button>
+      <div className="actions">
+        <button
+          className="btn"
+          type="button"
+          aria-pressed={favorite}
+          onClick={() => run(() => store.setFavorite(targetKey, !favorite), favorite ? "お気に入りから外しました" : "お気に入りに追加しました")}
+        >
+          {favorite ? "★ お気に入りから外す" : "☆ お気に入りに追加"}
+        </button>
+      </div>
       <label>
         メモ
         <textarea value={memo} maxLength={10_000} rows={3} onChange={(event) => setMemo(event.target.value)} />
       </label>
-      <button type="button" onClick={() => run(() => store.setMemo(targetKey, memo), "メモを保存しました")}>
-        メモを保存
-      </button>
+      <div className="actions">
+        <button className="btn" type="button" onClick={() => run(() => store.setMemo(targetKey, memo), "メモを保存しました")}>
+          メモを保存
+        </button>
+      </div>
       {message === null ? null : <p className="status">{message}</p>}
     </div>
   );
@@ -262,8 +297,8 @@ export function DetailPanel({ unitKey, onClose }: { readonly unitKey: string; re
   if (item === undefined && documents.length === 0) {
     return (
       <section className="detail-body">
-        <p>選んだ項目が見つかりません。</p>
-        <button type="button" onClick={onClose}>
+        <p className="empty">選んだ項目が見つかりません。</p>
+        <button className="btn" type="button" onClick={onClose}>
           閉じる
         </button>
       </section>
@@ -273,8 +308,11 @@ export function DetailPanel({ unitKey, onClose }: { readonly unitKey: string; re
   return (
     <section className="detail-body" aria-labelledby="detail-heading">
       <div className="detail-header">
-        <h2 id="detail-heading">{title}</h2>
-        <button type="button" onClick={onClose}>
+        <h2 id="detail-heading">
+          {item?.nsfw === true ? <span className="badge badge-nsfw">[NSFW] </span> : null}
+          {title}
+        </h2>
+        <button className="btn" type="button" onClick={onClose}>
           閉じる
         </button>
       </div>
@@ -284,7 +322,7 @@ export function DetailPanel({ unitKey, onClose }: { readonly unitKey: string; re
       {item === undefined ? null : <VersionActions key={`versions-${unitKey}`} itemKey={unitKey} item={item} />}
       <h3>ワークフロー（{documents.length} 件）</h3>
       {documents.length === 0 ? (
-        <p>まだありません。画像または zip から取り出してください。</p>
+        <p className="empty">まだありません。上のボタンから画像または zip を読み込んでください。</p>
       ) : (
         documents.map((document) => <DocumentView key={document.docId} document={document} title={title} />)
       )}
