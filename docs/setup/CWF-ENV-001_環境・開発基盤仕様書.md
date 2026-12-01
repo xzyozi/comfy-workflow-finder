@@ -5,7 +5,7 @@ document_number: "CWF-ENV-001"
 document_role: "normative"
 ssot_scope: "environment"
 status: "draft"
-version: "0.3"
+version: "0.4"
 created_at: "2026-12-01"
 updated_at: "2026-12-01"
 author: "xzyozi"
@@ -115,7 +115,7 @@ related_documents:
 | `PORT`                        | 任意  | `8787`                | 待ち受けポート                                                                                                                                      |
 | `CIVITAI_API_TOKEN`           | 任意  | なし                  | Civitai API トークン（秘密情報）                                                                                                                    |
 | `CIVITAI_BASE_URL`            | 任意  | `https://civitai.com` | Civitai API の基点。テストでは模擬サーバーを指す                                                                                                    |
-| `CIVITAI_BROWSING_LEVEL`      | 任意  | `1`                   | Civitai へ送る `browsingLevel`（NFR-03）。UI からは変更できない                                                                                     |
+| `CIVITAI_BROWSING_LEVEL`      | 任意  | `1`                   | 表示水準（1〜31、NFR-03）。`1` 以下で IF-101 は `nsfw=false`、2 以上で `nsfw=true` を送る。IF-102 にはこの値を `browsingLevel` として送る。UI からは変更できない |
 | `CIVITAI_REQUEST_INTERVAL_MS` | 任意  | `1000`                | リクエスト間隔                                                                                                                                      |
 | `CIVITAI_TIMEOUT_MS`          | 任意  | `30000`               | 1回の通信のタイムアウト                                                                                                                             |
 | `CIVITAI_MAX_RETRIES`         | 任意  | `3`                   | 再試行回数                                                                                                                                          |
@@ -173,3 +173,4 @@ related_documents:
 | Rev.0.1 | 2026-12-01 | xzyozi | 新規作成。#15 の NFR-06、NFR-07 と CN-01、CN-06 をもとに初版を作成                                                                                                                                                                                                 |
 | Rev.0.2 | 2026-12-01 | xzyozi | control-sync-ui をサブモジュールからビルド時の取得に変更（§4.2、§4.6）。ハッシュ形式の違いでサブモジュールにできないため。CI の追加内容（§4.4）を実装に合わせて更新し、Python のテンプレートの削除に伴い旧 EX-002 を除き、ロックファイルがない状態を EX-002 とした |
 | Rev.0.3 | 2026-12-01 | xzyozi | QG-005（E2E）を CI に追加したことに合わせて §4.4 を更新                                                                                                                                                                                                            |
+| Rev.0.4 | 2026-12-01 | xzyozi | IF-101 の `nsfw` 切り替えに伴い §4.5 の `CIVITAI_BROWSING_LEVEL` の説明を更新                                                                                                                                                                                     |
