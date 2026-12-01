@@ -5,7 +5,7 @@ document_number: "CWF-ENV-001"
 document_role: "normative"
 ssot_scope: "environment"
 status: "draft"
-version: "0.2"
+version: "0.3"
 created_at: "2026-12-01"
 updated_at: "2026-12-01"
 author: "xzyozi"
@@ -101,7 +101,7 @@ related_documents:
 | QG-011   | 空白の検査           | `git diff --check`（Pull Request の差分）                                       | Pull Request ごと                                   | 違反ゼロ（NFR-07）                                                                                                                                                        |
 
 - QG-001〜QG-004 と QG-006 は `ci-typescript.yml` で実行する。親のインストールの前に `npm run setup:csu`（§4.2）を実行する。
-- QG-005 は、ブラウザの実装（`apps/web`）を作るときに、Playwright の Chromium をインストールする手順とあわせて `ci-typescript.yml` に追加する。
+- QG-005 は `ci-typescript.yml` で、ビルドの後に Playwright の Chromium をインストールしてから実行する。`apps/web/e2e/serve.mjs` が模擬の Civitai（127.0.0.1:18788）とビルド済みの中継サーバー・UI（127.0.0.1:18787）を起動する。
 - QG-008 のワークフローは、リポジトリのシークレット `CIVITAI_API_TOKEN` を使える場合だけトークンを渡す。トークンがなくても公開範囲のテストは実行できるようにする。
 - QG-011 は `repo-hygiene.yml` の `whitespace` ジョブで、Pull Request のベースとの差分に対して実行する。
 
@@ -172,3 +172,4 @@ related_documents:
 | :------ | :--------- | :----- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Rev.0.1 | 2026-12-01 | xzyozi | 新規作成。#15 の NFR-06、NFR-07 と CN-01、CN-06 をもとに初版を作成                                                                                                                                                                                                 |
 | Rev.0.2 | 2026-12-01 | xzyozi | control-sync-ui をサブモジュールからビルド時の取得に変更（§4.2、§4.6）。ハッシュ形式の違いでサブモジュールにできないため。CI の追加内容（§4.4）を実装に合わせて更新し、Python のテンプレートの削除に伴い旧 EX-002 を除き、ロックファイルがない状態を EX-002 とした |
+| Rev.0.3 | 2026-12-01 | xzyozi | QG-005（E2E）を CI に追加したことに合わせて §4.4 を更新                                                                                                                                                                                                            |

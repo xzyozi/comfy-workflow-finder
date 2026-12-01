@@ -4,11 +4,21 @@
     "noEmit": true,
     "declaration": false,
     "sourceMap": false,
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "jsx": "react-jsx",
     "types": [],
     "paths": {
-      "@cwf/shared": ["../../packages/shared/src/index.ts"]
+      "@cwf/shared": [
+        "../../packages/shared/src/index.ts"
+      ]
     }
   },
-  "include": ["src", "test"]
+  "include": [
+    "src",
+    "test"
+  ]
 }

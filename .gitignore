@@ -32,6 +32,10 @@ libs/control-sync-ui/
 
 # 取得したデータ。リポジトリに含めない（NFR-04）
 data/
+
+# Playwright の出力
+test-results/
+playwright-report/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
