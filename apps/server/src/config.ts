@@ -68,7 +68,7 @@ function readBaseUrl(env: Env): URL {
 }
 
 function readDownloadHosts(env: Env): string[] {
-  const hosts = readText(env, "CIVITAI_DOWNLOAD_HOSTS", "civitai.com")
+  const hosts = readText(env, "CIVITAI_DOWNLOAD_HOSTS", "civitai.com,.civitai.com,.r2.cloudflarestorage.com")
     .split(",")
     .map((host) => host.trim().toLowerCase())
     .filter((host) => host !== "");

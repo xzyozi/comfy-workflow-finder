@@ -15,7 +15,7 @@ describe("loadConfig", () => {
       requestIntervalMs: 1_000,
       timeoutMs: 30_000,
       maxRetries: 3,
-      downloadHosts: ["civitai.com"],
+      downloadHosts: ["civitai.com", ".civitai.com", ".r2.cloudflarestorage.com"],
       archiveMaxBytes: 52_428_800,
       syncMode: "local",
       staticDir: "/tmp/cwf-web-dist",

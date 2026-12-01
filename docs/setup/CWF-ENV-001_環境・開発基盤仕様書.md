@@ -5,7 +5,7 @@ document_number: "CWF-ENV-001"
 document_role: "normative"
 ssot_scope: "environment"
 status: "draft"
-version: "0.5"
+version: "0.6"
 created_at: "2026-12-01"
 updated_at: "2026-12-01"
 author: "xzyozi"
@@ -119,7 +119,7 @@ related_documents:
 | `CIVITAI_REQUEST_INTERVAL_MS` | 任意  | `1000`                | リクエスト間隔                                                                                                                                      |
 | `CIVITAI_TIMEOUT_MS`          | 任意  | `30000`               | 1回の通信のタイムアウト                                                                                                                             |
 | `CIVITAI_MAX_RETRIES`         | 任意  | `3`                   | 再試行回数                                                                                                                                          |
-| `CIVITAI_DOWNLOAD_HOSTS`      | 任意  | `civitai.com`         | 配布 zip の取得を許すホスト（カンマ区切り。前に `.` を付けるとサブドメインを含む）。実 API テスト（QG-008）で配布用ホストを確認して既定値を更新する |
+| `CIVITAI_DOWNLOAD_HOSTS`      | 任意  | `civitai.com,.civitai.com,.r2.cloudflarestorage.com` | 配布 zip の取得を許すホスト（カンマ区切り。前に `.` を付けるとサブドメインを含む）                                                                                                                               |
 | `ARCHIVE_MAX_BYTES`           | 任意  | `52428800`            | zip の上限サイズ                                                                                                                                    |
 | `SYNC_MODE`                   | 任意  | `local`               | 同期方式。v0.1 は `local` だけを受け付ける。UI のビルド時にも同じ値を使う                                                                           |
 
@@ -174,3 +174,4 @@ related_documents:
 | Rev.0.3 | 2026-12-01 | xzyozi | QG-005（E2E）を CI に追加したことに合わせて §4.4 を更新                                                                                                                                                                                                            |
 | Rev.0.4 | 2026-12-01 | xzyozi | IF-101 の `nsfw` 切り替えに伴い §4.5 の `CIVITAI_BROWSING_LEVEL` の説明を更新                                                                                                                                                                                     |
 | Rev.0.5 | 2026-12-01 | xzyozi | `package-lock.json` の追加に伴い §6 の EX-002 を削除（#26）                                                                                                                                                                                                       |
+| Rev.0.6 | 2026-12-01 | xzyozi | 実 API テスト（QG-008）の結果に合わせて `CIVITAI_DOWNLOAD_HOSTS` の既定値を更新（#27）                                                                                                                                                                            |
