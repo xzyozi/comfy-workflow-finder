@@ -29,7 +29,7 @@ export function createApiServices(client: CivitaiClient, archiveMaxBytes: number
         "IF-101",
         "/api/v1/models",
         {
-          types: "Workflows",
+          types: ["Workflows", "ComfyWorkflows"],
           query: query.query,
           baseModels: query.baseModels,
           sort: query.sort,
