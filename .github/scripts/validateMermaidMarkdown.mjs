@@ -209,17 +209,17 @@ const validateMermaid = (filePaths) => {
     const errors = [];
     let diagramCount = 0;
     try {
-        filePaths.forEach((filePath) => {
+        for (const filePath of filePaths) {
             try {
                 const blocks = extractMermaidBlocks(filePath);
-                blocks.forEach((block) => {
+                for (const block of blocks) {
                     diagramCount += 1;
                     renderBlock(filePath, block, temporaryDirectory, puppeteerConfigPath);
-                });
+                }
             } catch (error) {
                 errors.push(error instanceof Error ? error.message : String(error));
             }
-        });
+        }
     } finally {
         rmSync(temporaryDirectory, { force: true, recursive: true });
     }

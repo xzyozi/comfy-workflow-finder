@@ -34,12 +34,19 @@ jobs:
             echo "No package.json found at repository root; skipping TypeScript checks."
           fi
 
-      - name: Setup Node.js (LTS)
+      - name: Setup Node.js 20
         if: steps.check_pkg.outputs.has_pkg == 'true'
         uses: actions/setup-node@v4
         with:
-          node-version: 'lts/*'
-          cache: 'npm'
+          # CWF-ENV-001 §4.1: CI は Node.js 20 系で実行する。
+          node-version: '20'
+          # ロックファイルがあるときだけ npm のキャッシュを使う（ないと、このステップが失敗する）。
+          cache: ${{ hashFiles('package-lock.json') != '' && 'npm' || '' }}
+
+      # CWF-ENV-001 §4.2: control-sync-ui を固定した版で取得し、ビルドする。
+      - name: Set up control-sync-ui
+        if: steps.check_pkg.outputs.has_pkg == 'true'
+        run: npm run setup:csu
 
       - name: Install dependencies
         if: steps.check_pkg.outputs.has_pkg == 'true'
@@ -50,6 +57,11 @@ jobs:
           else
             npm install
           fi
+
+      # CWF-ENV-001 QG-006。スクリプトが消えた場合に黙って成功しないよう --if-present を付けない。
+      - name: Dependency direction check
+        if: steps.check_pkg.outputs.has_pkg == 'true'
+        run: npm run check:deps
 
       - name: Lint check
         if: steps.check_pkg.outputs.has_pkg == 'true'

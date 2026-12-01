@@ -1,24 +1,47 @@
-# DEFAULT_PROJECT
+# comfy-workflow-finder
 
-Pythonプロジェクトの初期構成と、ドキュメント検証用のCI設定を管理するテンプレートです。
+Civitai に公開されている ComfyUI ワークフローを検索・収集し、ワークフロー JSON と、その実行に必要なカスタムノードとモデルを一覧で確認するツールです。
+
+- 要件: [Issue #7](https://github.com/xzyozi/comfy-workflow-finder/issues/7) とその子 Issue
+- 設計: `docs/design/`（基本設計 CWF-BD-001、API 仕様 CWF-IF-001、詳細設計 CWF-DD-001、データ構造 CWF-DS-001）
+- 環境と品質ゲート: `docs/setup/CWF-ENV-001_環境・開発基盤仕様書.md`
 
 ## 構成
 
-- `pyproject.toml`: Pythonプロジェクトと開発ツールの基本設定
-- `docs/`: 要求、設計、手順、検証結果などのドキュメント
-- `.github/workflows/`: ドキュメントとMermaid図のCI定義
-- `.github/scripts/`: CIから呼び出す検証スクリプト
+| パス                   | 内容                                                                 |
+| :--------------------- | :------------------------------------------------------------------- |
+| `packages/shared`      | 共有定義。`meta.comfy` の解析、形式の判定、依存関係の抽出            |
+| `apps/server`          | 中継サーバー（未実装）                                               |
+| `apps/web`             | ブラウザ UI（未実装）                                                |
+| `libs/control-sync-ui` | 状態管理と保存に使うライブラリ。ビルド時に取得する（コミットしない） |
+| `scripts/`             | 取得スクリプトと依存方向の検査                                       |
+
+## 開発の手順
+
+Node.js 20 以上と Git が必要です。
+
+```bash
+npm run setup:csu   # control-sync-ui を固定した版で取得してビルドする
+npm install
+npm run check:deps  # 依存方向の検査
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+`control-sync-ui` は Git サブモジュールにしていません。このリポジトリと `control-sync-ui` はコミットのハッシュ形式（SHA-256 と SHA-1）が異なるためです。取得する版は `scripts/fetch-control-sync-ui.mjs` で固定しています。
 
 ## ドキュメント検証
 
-ローカルでは次のコマンドで、`docs/` とルートREADMEを検証できます。
+`docs/` とルートの README は、次のコマンドで検証できます（Python 3）。
 
-```powershell
+```bash
 python .github/scripts/validate_docs.py docs README.md
 ```
 
-Mermaid図を検証する場合は、Node.jsが必要です。
+Mermaid 図の検証には Node.js が必要です。
 
-```powershell
+```bash
 node .github/scripts/validateMermaidMarkdown.mjs --all
 ```
