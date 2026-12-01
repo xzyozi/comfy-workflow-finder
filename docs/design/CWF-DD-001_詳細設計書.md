@@ -5,7 +5,7 @@ document_number: "CWF-DD-001"
 document_role: "normative"
 ssot_scope: "module_behavior"
 status: "draft"
-version: "0.4"
+version: "0.5"
 created_at: "2026-12-01"
 updated_at: "2026-12-01"
 author: "xzyozi"
@@ -138,7 +138,7 @@ CWF-BD-001 §2.2 の構成要素 C-00〜C-09 を、機能単位（F-C: 共有定
 - **事前条件**: 通信先は設定 `CIVITAI_BASE_URL` のホスト、または F-S03 の許可リストに含まれるホストである。それ以外は呼び出し元の誤りとして例外にする。
 - **処理手順**:
   1. 要求を待ち行列に入れ、前の要求が終わるまで待つ。前の要求の終了からリクエスト間隔（§1.3）が経つまで待つ。
-  2. IF-101 と IF-102 では、設定 `CIVITAI_BROWSING_LEVEL` の値を `browsingLevel` パラメータとして必ず付ける。呼び出し元から `browsingLevel` を変更する手段は設けない。
+  2. IF-101 では `browsingLevel` を送らず、設定 `CIVITAI_BROWSING_LEVEL <= 1` なら `nsfw=false`、それ以外は `nsfw=true` を必ず付ける。IF-102 では設定 `CIVITAI_BROWSING_LEVEL` の値を `browsingLevel` パラメータとして必ず付ける。いずれも呼び出し元から変更する手段は設けない。
   3. トークンが設定されていれば `Authorization: Bearer` ヘッダーを付ける。付けるのは通信先が `CIVITAI_BASE_URL` のホストの場合だけとし、配布用の別ホストには送らない。
   4. タイムアウト付きで通信する。結果に応じて 3.2 の表に従い、成功・再試行・失敗を決める。
 - **事後条件**: 成功時は応答本文を返す。失敗時は 2.4 の `UpstreamFailure` を返す。
@@ -405,7 +405,7 @@ sequenceDiagram
 | TR-05  | F-C03        | 実行用形式だけ、画面用形式だけ、両方、サブグラフを含むもの、のそれぞれから抽出できる           | 正常・境界   | テスト計画で採番 |
 | TR-06  | F-S02        | 前の通信の終了からリクエスト間隔が経つまで次の通信を始めない。同時に2本以上通信しない          | 正常         | テスト計画で採番 |
 | TR-07  | F-S02        | 503 と `Retry-After` に対し、指定秒数以上待って同じ条件で再送する。上限を超えたら失敗を返す    | 再試行       | テスト計画で採番 |
-| TR-08  | F-S02        | 既定設定で IF-101・IF-102 に `browsingLevel=1` が付き、呼び出し元から変更できない              | 正常         | テスト計画で採番 |
+| TR-08  | F-S02        | 既定設定で IF-101 に `nsfw=false`（`browsingLevel` なし）、IF-102 に `browsingLevel=1` が付き、呼び出し元から変更できない | 正常         | テスト計画で採番 |
 | TR-09  | F-S02        | トークンが応答・ログに出ない                                                                   | セキュリティ | テスト計画で採番 |
 | TR-10  | F-S03        | 許可リスト外のホスト、HTTPS でない URL へのリダイレクトを辿らない                              | セキュリティ | テスト計画で採番 |
 | TR-11  | F-S03        | 申告サイズと実測サイズの両方で上限を検査する。展開量が上限を超える JSON エントリを打ち切る     | 境界         | テスト計画で採番 |
@@ -456,3 +456,4 @@ sequenceDiagram
 | Rev.0.2 | 2026-12-01 | xzyozi | F-C03 に、識別子が食い違う場合と、両形式がある場合の出現数の規則を追加（実装時に未定義だったため）                                               |
 | Rev.0.3 | 2026-12-01 | xzyozi | F-S02 に、トークンを Civitai API のホストにだけ送る規則を追加（配布用の別ホストへトークンを渡さないため）                                        |
 | Rev.0.4 | 2026-12-01 | xzyozi | F-W03 に切り詰めと分割追記、F-W04 にファイル名の日時を UTC とすること、F-W06 に Web Locks API がない場合の扱いを追加（実装時に未定義だったため） |
+| Rev.0.5 | 2026-12-01 | xzyozi | F-S02 の IF-101 を `browsingLevel` から `nsfw` へ変更（Civitai `/api/v1/models` が `browsingLevel` に対し 400 ZodError を返すため）          |
