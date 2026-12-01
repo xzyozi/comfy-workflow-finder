@@ -8,13 +8,13 @@ Civitai に公開されている ComfyUI ワークフローを検索・収集し
 
 ## 構成
 
-| パス                   | 内容                                                                 |
-| :--------------------- | :------------------------------------------------------------------- |
-| `packages/shared`      | 共有定義。`meta.comfy` の解析、形式の判定、依存関係の抽出            |
-| `apps/server`          | 中継サーバー（未実装）                                               |
-| `apps/web`             | ブラウザ UI（未実装）                                                |
-| `libs/control-sync-ui` | 状態管理と保存に使うライブラリ。ビルド時に取得する（コミットしない） |
-| `scripts/`             | 取得スクリプトと依存方向の検査                                       |
+| パス                   | 内容                                                                   |
+| :--------------------- | :--------------------------------------------------------------------- |
+| `packages/shared`      | 共有定義。`meta.comfy` の解析、形式の判定、依存関係の抽出              |
+| `apps/server`          | 中継サーバー。Civitai API への通信を中継し、ビルド済みの UI を配信する |
+| `apps/web`             | ブラウザ UI（未実装）                                                  |
+| `libs/control-sync-ui` | 状態管理と保存に使うライブラリ。ビルド時に取得する（コミットしない）   |
+| `scripts/`             | 取得スクリプトと依存方向の検査                                         |
 
 ## 開発の手順
 
@@ -28,6 +28,15 @@ npm run lint
 npm run typecheck
 npm test
 npm run build
+```
+
+## 中継サーバーの起動
+
+ビルド後、設定を環境変数で与えて起動します。見本は `.env.example` です。既定では `127.0.0.1:8787` だけで待ち受けます。
+
+```bash
+cp .env.example .env   # 必要な値だけを書き換える。.env はコミットしない
+node --env-file=.env apps/server/dist/main.js
 ```
 
 `control-sync-ui` は Git サブモジュールにしていません。このリポジトリと `control-sync-ui` はコミットのハッシュ形式（SHA-256 と SHA-1）が異なるためです。取得する版は `scripts/fetch-control-sync-ui.mjs` で固定しています。

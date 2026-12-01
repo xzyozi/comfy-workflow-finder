@@ -1,0 +1,20 @@
+{
+  "name": "@cwf/server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "中継サーバー。Civitai API への通信を中継し、ビルド済みの UI を配信する",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@cwf/shared": "0.1.0",
+    "fflate": "0.8.2"
+  }
+}

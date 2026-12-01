@@ -8,8 +8,12 @@
   "engines": {
     "node": ">=20"
   },
-  "workspaces": ["packages/*"],
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
+    "start": "npm run start --workspace=@cwf/server",
     "fetch:csu": "node scripts/fetch-control-sync-ui.mjs",
     "setup:csu": "npm run fetch:csu && npm --prefix libs/control-sync-ui ci && npm --prefix libs/control-sync-ui run build",
     "check:deps": "node scripts/check-dependencies.mjs",
@@ -20,6 +24,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "1.9.4",
+    "@types/node": "20.17.10",
     "typescript": "5.6.3",
     "vitest": "2.1.8"
   }
