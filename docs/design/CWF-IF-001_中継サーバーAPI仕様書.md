@@ -5,7 +5,7 @@ document_number: "CWF-IF-001"
 document_role: "normative"
 ssot_scope: "external_interface"
 status: "draft"
-version: "0.4"
+version: "0.5"
 created_at: "2026-12-01"
 updated_at: "2026-12-01"
 author: "xzyozi"
@@ -255,12 +255,12 @@ related_documents:
 
 | IF-ID  | 本ツールが送るパラメータ                                                                                                                                                    | 依存する応答項目                                                                                                                                                  |
 | :----- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| IF-101 | `types=Workflows`、`nsfw`（IF-001 で指定があればその値、省略時は `CIVITAI_BROWSING_LEVEL <= 1` で `false`、それ以外は `true`）、`limit`、`cursor`、IF-001 の検索条件（`query`、`baseModels`、`sort`、`period`、`tag`、`username`）。`page`・`browsingLevel` は送らない | `items[]`（`id`、`name`、`nsfw`、`creator.username`、`description`、`tags`、`stats`、`allowCommercialUse`、`allowDerivatives`、`modelVersions[]`）、`metadata.nextCursor` |
-| IF-102 | `withMeta=true`、`browsingLevel`（IF-002 の `nsfw=true` で `31`、`false` で `1`、省略時は設定値）、`limit`、`cursor`、IF-002 の絞り込み条件                                                                                                                     | `items[]`（`id`、`url`、`modelVersionId`、`meta`、`meta.comfy`）、`metadata.nextCursor`                                                                                   |
-| IF-103 | パスの `modelVersionId`                                                                                                                                                     | `files[]`（`id`、`name`、`sizeKB`、`downloadUrl`）                                                                                                                |
-| IF-104 | IF-103 の `downloadUrl`。リダイレクトは Civitai と、その配布用ホストへの HTTPS に限って最大 5 回まで辿る                                                                    | 応答本文（zip）、`Content-Length`                                                                                                                                 |
+| IF-101 | `types=Workflows`・`types=ComfyWorkflows`、`nsfw`（IF-001 で指定があればその値、省略時は `CIVITAI_BROWSING_LEVEL <= 1` で `false`、それ以外は `true`）、`limit`、`cursor`、IF-001 の検索条件（`query`、`baseModels`、`sort`、`period`、`tag`、`username`）。`page`・`browsingLevel` は送らない | `items[]`（`id`、`name`、`nsfw`、`creator.username`、`description`、`tags`、`stats`、`allowCommercialUse`、`allowDerivatives`、`modelVersions[]`）、`metadata.nextCursor` |
+| IF-102 | `withMeta=true`、`browsingLevel`（IF-002 の `nsfw=true` で `31`、`false` で `1`、省略時は設定値）、`limit`、`cursor`、IF-002 の絞り込み条件                                                                                                                                           | `items[]`（`id`、`url`、`modelVersionId`、`meta`、`meta.comfy`）、`metadata.nextCursor`                                                                                   |
+| IF-103 | パスの `modelVersionId`                                                                                                                                                                                                                                                                  | `files[]`（`id`、`name`、`sizeKB`、`downloadUrl`）                                                                                                                       |
+| IF-104 | IF-103 の `downloadUrl`。リダイレクトは Civitai と、その配布用ホストへの HTTPS に限って最大 5 回まで辿る                                                                                                                                                                                   | 応答本文（zip）、`Content-Length`                                                                                                                                        |
 
-- 種別 `ComfyWorkflows` を IF-101 の `types` に加えるかは未決事項 #18 で決める。v0.1 の初期実装は `Workflows` だけを送る。
+- 種別は `Workflows` と `ComfyWorkflows` の両方を IF-101 の `types` に送る（#18 決定済み）。
 - 実 API の確認により、`/api/v1/models`（IF-101）は `browsingLevel` を受け付けず（400 ZodError）`nsfw` で制御すること、`/api/v1/images`（IF-102）は `browsingLevel` を受け付けること、また `IF-102` は `modelId` 指定時などに `meta` が `{ id, meta: { comfy } }` の入れ子で返る場合があることを確認した。
 - 配布用ホストの許可リストは CWF-DD-001 F-S03 を正本とし、既定値には実 API で確認した `civitai.com`・`.civitai.com`（`b2.civitai.com` 等）・`.r2.cloudflarestorage.com` を含める。
 
@@ -317,3 +317,4 @@ related_documents:
 | Rev.0.2 | 2026-12-01 | xzyozi | 実 API で `/api/v1/models` が `browsingLevel` に対し 400 を返すため、IF-101 は `nsfw` に変更   |
 | Rev.0.3 | 2026-12-01 | xzyozi | IF-001・IF-002 に `nsfw` パラメータを追加し、IF-001 応答へ `items[].nsfw` を追加（#31）        |
 | Rev.0.4 | 2026-12-01 | xzyozi | 実 API 確認結果を反映（IF-102 入れ子 `meta`、IF-104 配布ホスト既定値、#27）                  |
+| Rev.0.5 | 2026-12-01 | xzyozi | IF-101 の `types` に `ComfyWorkflows` を追加（#18 確定）                                       |

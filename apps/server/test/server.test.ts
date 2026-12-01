@@ -34,7 +34,7 @@ describe("startAppServer", () => {
   });
 
   // CWF-IF-001 TR-IF-03
-  it("ブラウザからの検索を Civitai へ中継し、IF-101 には nsfw=false・types=Workflows、IF-102 には browsingLevel=1 を付ける", async () => {
+  it("ブラウザからの検索を Civitai へ中継し、IF-101 には nsfw=false・types=Workflows/ComfyWorkflows、IF-102 には browsingLevel=1 を付ける", async () => {
     const clock = fakeClock();
     const { fetch: upstream, calls } = fakeFetch((call) =>
       call.url.includes("/api/v1/images")
@@ -62,7 +62,7 @@ describe("startAppServer", () => {
     expect(calls).toHaveLength(2);
     const searchParams = new URL(calls[0]?.url ?? "").searchParams;
     expect(new URL(calls[0]?.url ?? "").pathname).toBe("/api/v1/models");
-    expect(searchParams.get("types")).toBe("Workflows");
+    expect(searchParams.getAll("types")).toEqual(["Workflows", "ComfyWorkflows"]);
     expect(searchParams.has("browsingLevel")).toBe(false);
     expect(searchParams.get("nsfw")).toBe("false");
     expect(searchParams.get("query")).toBe("upscale");
