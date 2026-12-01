@@ -1,0 +1,19 @@
+{
+  "name": "@cwf/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ブラウザ UI。収集結果をブラウザ内に保存し、横断検索する",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@csu/core": "0.2.1",
+    "@csu/storage-indexeddb": "0.2.1",
+    "@cwf/shared": "0.1.0"
+  }
+}

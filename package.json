@@ -10,7 +10,9 @@
   },
   "workspaces": [
     "packages/*",
-    "apps/*"
+    "apps/*",
+    "libs/control-sync-ui/packages/core",
+    "libs/control-sync-ui/packages/storage-indexeddb"
   ],
   "scripts": {
     "start": "npm run start --workspace=@cwf/server",
@@ -18,9 +20,9 @@
     "setup:csu": "npm run fetch:csu && npm --prefix libs/control-sync-ui ci && npm --prefix libs/control-sync-ui run build",
     "check:deps": "node scripts/check-dependencies.mjs",
     "lint": "biome lint .",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspace=@cwf/shared --workspace=@cwf/server --workspace=@cwf/web",
     "test": "vitest run",
-    "build": "npm run build --workspaces --if-present"
+    "build": "npm run build --if-present --workspace=@cwf/shared --workspace=@cwf/server --workspace=@cwf/web"
   },
   "devDependencies": {
     "@biomejs/biome": "1.9.4",
