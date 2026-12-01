@@ -48,38 +48,47 @@ export function LibraryPanel({
       <div className="form">
         <label>
           キーワード
-          <input type="search" value={keywords} onChange={(event) => setKeywords(event.target.value)} />
+          <input
+            type="search"
+            value={keywords}
+            placeholder="名前・説明・タグ・ノード名・モデル名で絞り込み"
+            onChange={(event) => setKeywords(event.target.value)}
+          />
         </label>
-        <label>
-          カスタムノードパック
-          <select value={packId} onChange={(event) => setPackId(event.target.value)}>
-            <option value="">指定しない</option>
-            {packOptions.map((value) => (
-              <option key={value} value={value}>
-                {value}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          ベースモデル
-          <select value={baseModel} onChange={(event) => setBaseModel(event.target.value)}>
-            <option value="">指定しない</option>
-            {baseModelOptions.map((value) => (
-              <option key={value} value={value}>
-                {value}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="inline">
-          <input type="checkbox" checked={favoritesOnly} onChange={(event) => setFavoritesOnly(event.target.checked)} />
-          お気に入りだけ
-        </label>
-        <label className="inline">
-          <input type="checkbox" checked={includeNsfw} onChange={(event) => setIncludeNsfw(event.target.checked)} />
-          NSFW（成人向け）を含める
-        </label>
+        <div className="form-grid">
+          <label>
+            カスタムノードパック
+            <select value={packId} onChange={(event) => setPackId(event.target.value)}>
+              <option value="">指定しない</option>
+              {packOptions.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            ベースモデル
+            <select value={baseModel} onChange={(event) => setBaseModel(event.target.value)}>
+              <option value="">指定しない</option>
+              {baseModelOptions.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <div className="form-checks">
+          <label className="inline">
+            <input type="checkbox" checked={favoritesOnly} onChange={(event) => setFavoritesOnly(event.target.checked)} />
+            お気に入りだけ
+          </label>
+          <label className="inline">
+            <input type="checkbox" checked={includeNsfw} onChange={(event) => setIncludeNsfw(event.target.checked)} />
+            NSFW（成人向け）を含める
+          </label>
+        </div>
       </div>
       <p className="status" data-testid="result-count" aria-live="polite">
         {entries.length} 件

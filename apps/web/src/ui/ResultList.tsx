@@ -83,7 +83,7 @@ export function ResultList({
               onClick={() => onSelect(entry.key)}
             >
               {entry.thumbnailUrl === null ? (
-                <span className="thumb placeholder" />
+                <span className="thumb placeholder">画像なし</span>
               ) : (
                 <img
                   className="thumb"
@@ -91,20 +91,33 @@ export function ResultList({
                   alt=""
                   loading="lazy"
                   referrerPolicy="no-referrer"
-                  width={64}
-                  height={64}
+                  width={76}
+                  height={76}
                 />
               )}
               <span className="result-text">
                 <span className="result-name">
                   {entry.favorite ? "★ " : ""}
-                  {entry.nsfw ? "[NSFW] " : ""}
+                  {entry.nsfw ? <span className="badge badge-nsfw">[NSFW] </span> : null}
                   {entry.name}
                 </span>
                 <span className="result-meta">
-                  {entry.creator ?? "作者不明"} ・ ダウンロード {entry.downloadCount.toLocaleString("ja-JP")}
-                  {entry.baseModels.length > 0 ? ` ・ ${entry.baseModels.join(", ")}` : ""}
+                  {entry.creator ?? "作者不明"} ・ DL {entry.downloadCount.toLocaleString("ja-JP")}
                 </span>
+                {entry.baseModels.length > 0 || entry.packs.length > 0 ? (
+                  <span className="tag-row">
+                    {entry.baseModels.map((model) => (
+                      <span key={model} className="badge badge-muted">
+                        {model}
+                      </span>
+                    ))}
+                    {entry.packs.slice(0, 3).map((pack) => (
+                      <span key={pack} className="badge badge-ok">
+                        {pack}
+                      </span>
+                    ))}
+                  </span>
+                ) : null}
               </span>
             </button>
           </li>
