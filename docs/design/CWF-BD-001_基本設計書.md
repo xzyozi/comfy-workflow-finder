@@ -5,7 +5,7 @@ document_number: "CWF-BD-001"
 document_role: "normative"
 ssot_scope: "system_architecture"
 status: "draft"
-version: "0.1"
+version: "0.2"
 created_at: "2026-12-01"
 updated_at: "2026-12-01"
 author: "xzyozi"
@@ -140,7 +140,7 @@ flowchart LR
 | C-07             | Civitai クライアント | `apps/server/src/civitai` | Civitai への通信の直列化、間隔、再試行、`browsingLevel` の固定、トークンの付与、応答の正規化                          | Civitai API を参照する                                                                                       | CWF-DD-001 F-S02                      |
 | C-08             | zip 検査             | `apps/server/src/archive` | 配布 zip の取得、上限サイズの確認、エントリ名の検査、中身の一覧化、ワークフロー JSON の取り出し                       | C-07、C-09 を参照する                                                                                        | CWF-DD-001 F-S03                      |
 | C-09             | 共有定義             | `packages/shared`         | DTO の型、`meta.comfy` の解析、実行用形式と画面用形式の判定、依存関係の抽出                                           | 外部依存を持たない。ブラウザ API と Node.js API を使わない                                                   | CWF-DD-001 F-C01〜F-C03               |
-| C-10             | control-sync-ui      | `libs/control-sync-ui`    | `DomainStore`（Reducer と追記型イベントログ）と IndexedDB への保存（`@csu/storage-indexeddb`）                        | Git サブモジュール。タグ `v0.2.1` に固定する（CN-02）                                                        | 同リポジトリの CSU-DD-001             |
+| C-10             | control-sync-ui      | `libs/control-sync-ui`    | `DomainStore`（Reducer と追記型イベントログ）と IndexedDB への保存（`@csu/storage-indexeddb`）                        | ビルド時に取得し、タグ `v0.2.1` のコミットに固定する（CN-02、CWF-ENV-001 §4.2）                              | 同リポジトリの CSU-DD-001             |
 
 依存は上の表の向きだけに限り、循環させない。C-09 は他のどの構成要素も参照しない。
 
@@ -153,7 +153,7 @@ flowchart LR
 - **対応OS**: 中継サーバーは Node.js 20 以上が動く OS。ブラウザは Chromium 系の最新版を基準とする。
 - **ランタイム要件**: TypeScript、Node.js 20 以上（CN-01）。
 - **依存管理・パッケージマネージャーの正本**: npm workspaces と `package-lock.json`。詳細は CWF-ENV-001 §4.2 を正本とする。
-- **外部依存ツール**: `control-sync-ui`（Git サブモジュール、CN-02）。
+- **外部依存ツール**: `control-sync-ui`（ビルド時に取得して版を固定する。CN-02）。
 - **実行エントリポイント**: 中継サーバーを起動すると、API とビルド済み UI を同じオリジンで配信する。設定は環境変数で与える（CWF-ENV-001 §4.5）。
 - **品質目標・品質ゲート**: 1.1 の非機能要件を品質目標とする。品質ゲートは CWF-ENV-001 §4.4 を正本とする。
 
@@ -195,6 +195,7 @@ flowchart LR
 
 ## 6. 改訂履歴 (Change Log)
 
-| 版数    | 改訂日     | 変更者 | 変更内容・変更理由 (Why)                                                                                       |
-| :------ | :--------- | :----- | :------------------------------------------------------------------------------------------------------------- |
-| Rev.0.1 | 2026-12-01 | xzyozi | 新規作成。親 Issue #7 の要件をもとに初版を作成し、未決事項 #17（UI フレームワーク）を React と Vite に決定した |
+| 版数    | 改訂日     | 変更者 | 変更内容・変更理由 (Why)                                                                                                                                                                      |
+| :------ | :--------- | :----- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rev.0.1 | 2026-12-01 | xzyozi | 新規作成。親 Issue #7 の要件をもとに初版を作成し、未決事項 #17（UI フレームワーク）を React と Vite に決定した                                                                                |
+| Rev.0.2 | 2026-12-01 | xzyozi | C-10 の取り込み方法を、Git サブモジュールからビルド時の取得に変更した（CN-02 の改訂）。本リポジトリ（SHA-256）と control-sync-ui（SHA-1）のハッシュ形式が異なり、サブモジュールにできないため |

@@ -25,6 +25,13 @@ mutants/
 # JavaScript
 node_modules/
 dist/
+*.tsbuildinfo
+
+# control-sync-ui はビルド時に取得する（CWF-ENV-001 §4.2）
+libs/control-sync-ui/
+
+# 取得したデータ。リポジトリに含めない（NFR-04）
+data/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

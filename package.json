@@ -1,0 +1,26 @@
+{
+  "name": "comfy-workflow-finder",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Civitai の ComfyUI ワークフローを検索・収集し、依存関係を一覧で確認するツール",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "fetch:csu": "node scripts/fetch-control-sync-ui.mjs",
+    "setup:csu": "npm run fetch:csu && npm --prefix libs/control-sync-ui ci && npm --prefix libs/control-sync-ui run build",
+    "check:deps": "node scripts/check-dependencies.mjs",
+    "lint": "biome lint .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "build": "npm run build --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "1.9.4",
+    "typescript": "5.6.3",
+    "vitest": "2.1.8"
+  }
+}
