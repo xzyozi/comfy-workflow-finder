@@ -95,4 +95,13 @@ describe("CollectionSearcher", () => {
     const store = await populatedStore();
     expect(buildSearchIndex(store.state)).toHaveLength(4);
   });
+
+  it("includeNsfw が false のときは nsfw: true の項目を除外する", async () => {
+    const { store } = createTestStore();
+    await store.upsertItems([sampleItem(1, { nsfw: false }), sampleItem(2, { nsfw: true })]);
+    const searcher = new CollectionSearcher();
+
+    expect(searcher.search(store.state, { includeNsfw: false }).map((unit) => unit.key)).toEqual(["model:1"]);
+    expect(searcher.search(store.state, { includeNsfw: true }).map((unit) => unit.key)).toEqual(["model:2", "model:1"]);
+  });
 });

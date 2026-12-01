@@ -5,7 +5,7 @@ document_number: "CWF-IF-001"
 document_role: "normative"
 ssot_scope: "external_interface"
 status: "draft"
-version: "0.1"
+version: "0.3"
 created_at: "2026-12-01"
 updated_at: "2026-12-01"
 author: "xzyozi"
@@ -124,6 +124,7 @@ related_documents:
 | `period`     | 列挙           |  任意  |  不可  | `AllTime` / `Year` / `Month` / `Week` / `Day`         |                             |
 | `tag`        | 文字列         |  任意  |  不可  | 1〜64 文字                                            |                             |
 | `username`   | 文字列         |  任意  |  不可  | 1〜64 文字                                            | 作者で絞り込む              |
+| `nsfw`       | 真偽値         |  任意  |  不可  | `true` / `false`。省略時はサーバー設定に従う          | UI の既定は `false`         |
 | `cursor`     | 文字列         |  任意  |  不可  | 1〜512 文字。前回の応答の `nextCursor` をそのまま渡す | 中身を解釈しない            |
 | `limit`      | 整数           |  任意  |  不可  | 1〜100。既定 100                                      |                             |
 
@@ -145,6 +146,7 @@ related_documents:
 | `items[].license.allowCommercialUse`   | 文字列の配列 |  必須  |  不可  | 商用利用で許可される範囲（Civitai の値をそのまま渡す）                                              |
 | `items[].license.allowDerivatives`     | 真偽値       |  必須  |   可   | 改変の可否。不明なら `null`                                                                         |
 | `items[].pageUrl`                      | 文字列       |  必須  |  不可  | `https://civitai.com/models/{civitaiModelId}`                                                       |
+| `items[].nsfw`                         | 真偽値       |  任意  |  不可  | Civitai の `nsfw` フラグ（返された場合だけ保持）                                                    |
 | `items[].versions`                     | 配列         |  必須  |  不可  | モデルバージョン                                                                                    |
 | `items[].versions[].modelVersionId`    | 整数         |  必須  |  不可  | モデルバージョン ID                                                                                 |
 | `items[].versions[].name`              | 文字列       |  必須  |  不可  | バージョン名                                                                                        |
@@ -174,6 +176,7 @@ related_documents:
 | `modelId`        | 整数           | 条件付き |  不可  | 1 以上。`modelId`・`modelVersionId`・`baseModels` のうち、ちょうど1つを指定する |          |
 | `modelVersionId` | 整数           | 条件付き |  不可  | 1 以上                                                                          |          |
 | `baseModels`     | 文字列（複数） | 条件付き |  不可  | 最大 10 個。各 1〜64 文字                                                       |          |
+| `nsfw`           | 真偽値         |   任意   |  不可  | `true` / `false`。省略時はサーバー設定に従う                                    |          |
 | `cursor`         | 文字列         |   任意   |  不可  | 1〜512 文字                                                                     |          |
 | `limit`          | 整数           |   任意   |  不可  | 1〜200。既定 100                                                                |          |
 
@@ -252,13 +255,13 @@ related_documents:
 
 | IF-ID  | 本ツールが送るパラメータ                                                                                                                                                    | 依存する応答項目                                                                                                                                                  |
 | :----- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| IF-101 | `types=Workflows`、`browsingLevel`（設定値。既定 1）、`limit`、`cursor`、IF-001 の検索条件（`query`、`baseModels`、`sort`、`period`、`tag`、`username`）。`page` は送らない | `items[]`（`id`、`name`、`creator.username`、`description`、`tags`、`stats`、`allowCommercialUse`、`allowDerivatives`、`modelVersions[]`）、`metadata.nextCursor` |
-| IF-102 | `withMeta=true`、`browsingLevel`（設定値）、`limit`、`cursor`、IF-002 の絞り込み条件                                                                                        | `items[]`（`id`、`url`、`modelVersionId`、`meta`、`meta.comfy`）、`metadata.nextCursor`                                                                           |
+| IF-101 | `types=Workflows`、`nsfw`（IF-001 で指定があればその値、省略時は `CIVITAI_BROWSING_LEVEL <= 1` で `false`、それ以外は `true`）、`limit`、`cursor`、IF-001 の検索条件（`query`、`baseModels`、`sort`、`period`、`tag`、`username`）。`page`・`browsingLevel` は送らない | `items[]`（`id`、`name`、`nsfw`、`creator.username`、`description`、`tags`、`stats`、`allowCommercialUse`、`allowDerivatives`、`modelVersions[]`）、`metadata.nextCursor` |
+| IF-102 | `withMeta=true`、`browsingLevel`（IF-002 の `nsfw=true` で `31`、`false` で `1`、省略時は設定値）、`limit`、`cursor`、IF-002 の絞り込み条件                                                                                                                     | `items[]`（`id`、`url`、`modelVersionId`、`meta`、`meta.comfy`）、`metadata.nextCursor`                                                                                   |
 | IF-103 | パスの `modelVersionId`                                                                                                                                                     | `files[]`（`id`、`name`、`sizeKB`、`downloadUrl`）                                                                                                                |
 | IF-104 | IF-103 の `downloadUrl`。リダイレクトは Civitai と、その配布用ホストへの HTTPS に限って最大 5 回まで辿る                                                                    | 応答本文（zip）、`Content-Length`                                                                                                                                 |
 
 - 種別 `ComfyWorkflows` を IF-101 の `types` に加えるかは未決事項 #18 で決める。v0.1 の初期実装は `Workflows` だけを送る。
-- `browsingLevel` の値の意味と、IF-101 で有効なパラメータ名は、実 API テストの初回実行時に確認する（#18 と同じ機会）。
+- 実 API の確認により、`/api/v1/models`（IF-101）は `browsingLevel` を受け付けず（400 ZodError）`nsfw` で制御すること、`/api/v1/images`（IF-102）は `browsingLevel` を受け付けることを確認した。IF-101 の他パラメータの網羅確認は #27 で行う。
 - 配布用ホストの許可リストは CWF-DD-001 F-S03 を正本とする。
 
 ---
@@ -279,7 +282,7 @@ related_documents:
 | :------- | :---------- | :-------------------------------------------------------------------------------------------------------------------- | :------- | :--------------- |
 | TR-IF-01 | IF-001      | `page` を指定すると `INVALID_PARAMETER` を返し、Civitai へは `page` を送らない                                        | 異常     | テスト計画で採番 |
 | TR-IF-02 | IF-001      | Civitai の `items` が空で `nextCursor` がある応答を、空の `items` と `nextCursor` のまま返す                          | 境界     | テスト計画で採番 |
-| TR-IF-03 | IF-001〜003 | 既定設定で、Civitai へのリクエストがすべて `browsingLevel=1` を含む                                                   | 正常     | テスト計画で採番 |
+| TR-IF-03 | IF-001〜003 | 既定設定で、IF-101 は `nsfw=false`（`browsingLevel` なし）、IF-102 は `browsingLevel=1` を含む                                | 正常     | テスト計画で採番 |
 | TR-IF-04 | IF-001〜003 | 応答本文・応答ヘッダー・ログに `CIVITAI_API_TOKEN` の値が含まれない                                                   | 認証     | テスト計画で採番 |
 | TR-IF-05 | IF-001〜003 | Civitai の 503 と `Retry-After` に対し、指定秒数以上待って同じ条件で再送し、上限超過で `UPSTREAM_RATE_LIMITED` を返す | 再試行   | テスト計画で採番 |
 | TR-IF-06 | IF-002      | 壊れた `meta.comfy` を含むページでも 200 を返し、`counts.invalidComfy` に数える                                       | 異常     | テスト計画で採番 |
@@ -308,6 +311,8 @@ related_documents:
 
 ## 8. 改訂履歴 (Change Log)
 
-| 版数    | 改訂日     | 変更者 | 変更内容・変更理由 (Why)                        |
-| :------ | :--------- | :----- | :---------------------------------------------- |
-| Rev.0.1 | 2026-12-01 | xzyozi | 新規作成。#8〜#10、#15 の要件をもとに初版を作成 |
+| 版数    | 改訂日     | 変更者 | 変更内容・変更理由 (Why)                                                                       |
+| :------ | :--------- | :----- | :--------------------------------------------------------------------------------------------- |
+| Rev.0.1 | 2026-12-01 | xzyozi | 新規作成。#8〜#10、#15 の要件をもとに初版を作成                                                |
+| Rev.0.2 | 2026-12-01 | xzyozi | 実 API で `/api/v1/models` が `browsingLevel` に対し 400 を返すため、IF-101 は `nsfw` に変更   |
+| Rev.0.3 | 2026-12-01 | xzyozi | IF-001・IF-002 に `nsfw` パラメータを追加し、IF-001 応答へ `items[].nsfw` を追加（#31）        |

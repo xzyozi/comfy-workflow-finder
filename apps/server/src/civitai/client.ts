@@ -41,8 +41,6 @@ type AttemptOutcome<T> =
 
 type Decision = { readonly kind: "retry"; readonly delayMs: number } | { readonly kind: "fail"; readonly error: ApiError };
 
-/** browsingLevel を必ず付ける API（NFR-03）。 */
-const BROWSING_LEVEL_APIS: ReadonlySet<CivitaiIfId> = new Set(["IF-101", "IF-102"]);
 const USER_AGENT = "comfy-workflow-finder/0.1";
 
 function isTimeoutError(error: unknown): boolean {
@@ -152,9 +150,19 @@ export class CivitaiClient {
         }
       }
     }
-    // 呼び出し元から変えられないよう、最後に設定値で上書きする（NFR-03）。
-    if (BROWSING_LEVEL_APIS.has(ifId)) {
-      url.searchParams.set("browsingLevel", String(this.#options.browsingLevel));
+    // 省略時は設定値（CIVITAI_BROWSING_LEVEL）を既定値として使う。
+    // /api/v1/models（IF-101）は browsingLevel を受け付けない（400 ZodError）ため nsfw で制御する。
+    if (ifId === "IF-101") {
+      url.searchParams.delete("browsingLevel");
+      const nsfw = url.searchParams.get("nsfw");
+      if (nsfw !== "true" && nsfw !== "false") {
+        url.searchParams.set("nsfw", this.#options.browsingLevel <= 1 ? "false" : "true");
+      }
+    } else if (ifId === "IF-102") {
+      url.searchParams.delete("nsfw");
+      if (!url.searchParams.has("browsingLevel")) {
+        url.searchParams.set("browsingLevel", String(this.#options.browsingLevel));
+      }
     }
 
     return this.#schedule(() =>

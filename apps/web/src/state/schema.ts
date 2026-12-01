@@ -117,6 +117,7 @@ function isItemPayload(value: unknown): value is Obj {
     (license.allowDerivatives === null || typeof license.allowDerivatives === "boolean") &&
     typeof value.pageUrl === "string" &&
     value.pageUrl.startsWith(PAGE_URL_PREFIX) &&
+    (value.nsfw === undefined || typeof value.nsfw === "boolean") &&
     isArrayOf(value.versions, isVersion)
   );
 }
@@ -187,7 +188,7 @@ function isConditions(value: unknown): boolean {
   if (!isPlainObject(value)) {
     return false;
   }
-  const allowed = new Set(["query", "baseModels", "sort", "period", "tag", "username"]);
+  const allowed = new Set(["query", "baseModels", "sort", "period", "tag", "username", "nsfw"]);
   if (!Object.keys(value).every((key) => allowed.has(key))) {
     return false;
   }
@@ -197,7 +198,8 @@ function isConditions(value: unknown): boolean {
     (value.sort === undefined || isOneOf(value.sort, WORKFLOW_SORTS)) &&
     (value.period === undefined || isOneOf(value.period, WORKFLOW_PERIODS)) &&
     (value.tag === undefined || isStr(value.tag, 1, 64)) &&
-    (value.username === undefined || isStr(value.username, 1, 64))
+    (value.username === undefined || isStr(value.username, 1, 64)) &&
+    (value.nsfw === undefined || typeof value.nsfw === "boolean")
   );
 }
 

@@ -7,6 +7,8 @@ export interface SearchQuery {
   readonly packIds?: readonly string[];
   readonly baseModel?: string | null;
   readonly favoritesOnly?: boolean;
+  /** false を指定すると item.nsfw === true を除外する。省略時は除外しない。 */
+  readonly includeNsfw?: boolean;
 }
 
 /** 検索単位。Civitai のモデル、またはモデルに紐づかないワークフロー文書。 */
@@ -148,6 +150,9 @@ export class CollectionSearcher {
         continue;
       }
       if (query.favoritesOnly === true && state.notes[unit.key]?.favorite !== true) {
+        continue;
+      }
+      if (query.includeNsfw === false && unit.item?.nsfw === true) {
         continue;
       }
       matched.push(unit);

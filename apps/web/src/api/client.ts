@@ -38,7 +38,7 @@ export interface ApiClientOptions {
   readonly fetch?: typeof fetch;
 }
 
-type QueryValue = string | number | readonly string[] | undefined;
+type QueryValue = string | number | boolean | readonly string[] | undefined;
 
 function buildQuery(params: Readonly<Record<string, QueryValue>>): string {
   const search = new URLSearchParams();
@@ -46,7 +46,7 @@ function buildQuery(params: Readonly<Record<string, QueryValue>>): string {
     if (value === undefined) {
       continue;
     }
-    if (typeof value === "string" || typeof value === "number") {
+    if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
       search.set(key, String(value));
     } else {
       for (const item of value) {

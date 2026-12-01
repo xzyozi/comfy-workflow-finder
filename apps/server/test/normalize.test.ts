@@ -114,6 +114,13 @@ describe("normalizeModelsResponse", () => {
     expect(result.items[0]?.descriptionHtml).toHaveLength(50_000);
   });
 
+  it("Civitai の nsfw フラグをそのまま保持する", () => {
+    const result = normalizeModelsResponse({
+      items: [sampleModel({ id: 1, nsfw: true }), sampleModel({ id: 2, nsfw: false })],
+    });
+    expect(result.items.map((item) => item.nsfw)).toEqual([true, false]);
+  });
+
   it("形が想定と異なる応答は UPSTREAM_ERROR にする", () => {
     for (const body of [null, [], { items: "x" }, "text"]) {
       expect(() => normalizeModelsResponse(body)).toThrow(ApiError);

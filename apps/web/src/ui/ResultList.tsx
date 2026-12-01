@@ -14,6 +14,7 @@ export interface ResultEntry {
   readonly baseModels: readonly string[];
   readonly packs: readonly string[];
   readonly favorite: boolean;
+  readonly nsfw: boolean;
 }
 
 export function entryOfItem(key: string, item: ItemRecord, favorite: boolean, packs: readonly string[] = []): ResultEntry {
@@ -26,6 +27,7 @@ export function entryOfItem(key: string, item: ItemRecord, favorite: boolean, pa
     baseModels: item.baseModels,
     packs,
     favorite,
+    nsfw: item.nsfw === true,
   };
 }
 
@@ -47,6 +49,7 @@ export function entryOfUnit(unit: SearchUnit, favorite: boolean): ResultEntry {
     baseModels: [],
     packs: unit.packs,
     favorite,
+    nsfw: false,
   };
 }
 
@@ -95,6 +98,7 @@ export function ResultList({
               <span className="result-text">
                 <span className="result-name">
                   {entry.favorite ? "★ " : ""}
+                  {entry.nsfw ? "[NSFW] " : ""}
                   {entry.name}
                 </span>
                 <span className="result-meta">

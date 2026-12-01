@@ -149,16 +149,44 @@ describe("CivitaiClient.getJson", () => {
   });
 
   // CWF-DD-001 TR-08
-  it("IF-101・IF-102 に設定の browsingLevel を必ず付け、呼び出し元から変えられない", async () => {
+  it("IF-101 は既定で nsfw（browsingLevel なし）、IF-102 は browsingLevel（nsfw なし）を付け、指定時は上書きできる", async () => {
     const { client, calls } = setup(() => jsonResponse({ items: [] }));
 
-    await client.getJson("IF-101", "/api/v1/models", { types: "Workflows", browsingLevel: "31" }, "r1");
-    await client.getJson("IF-102", "/api/v1/images", { withMeta: "true" }, "r2");
+    await client.getJson(
+      "IF-101",
+      "/api/v1/models",
+      { types: "Workflows", browsingLevel: "31", nsfw: "invalid" },
+      "r1",
+    );
+    await client.getJson("IF-101", "/api/v1/models", { types: "Workflows", nsfw: "true" }, "r1b");
+    await client.getJson("IF-102", "/api/v1/images", { withMeta: "true", nsfw: "true" }, "r2");
+    await client.getJson("IF-102", "/api/v1/images", { withMeta: "true", browsingLevel: 31 }, "r2b");
     await client.getJson("IF-103", "/api/v1/model-versions/1", {}, "r3");
 
-    expect(new URL(calls[0]?.url ?? "").searchParams.getAll("browsingLevel")).toEqual(["1"]);
-    expect(new URL(calls[1]?.url ?? "").searchParams.getAll("browsingLevel")).toEqual(["1"]);
-    expect(new URL(calls[2]?.url ?? "").searchParams.has("browsingLevel")).toBe(false);
+    const modelDefault = new URL(calls[0]?.url ?? "").searchParams;
+    expect(modelDefault.has("browsingLevel")).toBe(false);
+    expect(modelDefault.getAll("nsfw")).toEqual(["false"]);
+
+    const modelExplicit = new URL(calls[1]?.url ?? "").searchParams;
+    expect(modelExplicit.getAll("nsfw")).toEqual(["true"]);
+
+    const imageDefault = new URL(calls[2]?.url ?? "").searchParams;
+    expect(imageDefault.getAll("browsingLevel")).toEqual(["1"]);
+    expect(imageDefault.has("nsfw")).toBe(false);
+
+    const imageExplicit = new URL(calls[3]?.url ?? "").searchParams;
+    expect(imageExplicit.getAll("browsingLevel")).toEqual(["31"]);
+
+    const versionParams = new URL(calls[4]?.url ?? "").searchParams;
+    expect(versionParams.has("browsingLevel")).toBe(false);
+    expect(versionParams.has("nsfw")).toBe(false);
+
+    const permissive = setup(() => jsonResponse({ items: [] }), { browsingLevel: 3 });
+    await permissive.client.getJson("IF-101", "/api/v1/models", { types: "Workflows" }, "r4");
+    await permissive.client.getJson("IF-102", "/api/v1/images", { withMeta: "true" }, "r5");
+
+    expect(new URL(permissive.calls[0]?.url ?? "").searchParams.get("nsfw")).toBe("true");
+    expect(new URL(permissive.calls[1]?.url ?? "").searchParams.get("browsingLevel")).toBe("3");
   });
 
   it("配列のパラメータは同じ名前で複数送り、undefined は送らない", async () => {

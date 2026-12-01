@@ -9,6 +9,7 @@ export interface WorkflowSearchQuery {
   readonly period?: WorkflowPeriod;
   readonly tag?: string;
   readonly username?: string;
+  readonly nsfw?: boolean;
   readonly cursor?: string;
   readonly limit: number;
 }
@@ -63,6 +64,7 @@ export interface WorkflowItem {
   readonly thumbnailUrl: string | null;
   readonly license: WorkflowLicense;
   readonly pageUrl: string;
+  readonly nsfw?: boolean;
   readonly versions: readonly WorkflowVersion[];
 }
 
@@ -77,6 +79,7 @@ export interface ImageWorkflowsQuery {
   readonly modelId?: number;
   readonly modelVersionId?: number;
   readonly baseModels?: readonly string[];
+  readonly nsfw?: boolean;
   readonly cursor?: string;
   readonly limit: number;
 }

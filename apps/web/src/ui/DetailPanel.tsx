@@ -67,6 +67,7 @@ function VersionActions({ itemKey, item }: { readonly itemKey: string; readonly 
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [imageCursors, setImageCursors] = useState<Readonly<Record<number, string>>>({});
+  const [includeNsfwImages, setIncludeNsfwImages] = useState(item.nsfw === true);
 
   const run = async (action: () => Promise<string>) => {
     setBusy(true);
@@ -84,6 +85,7 @@ function VersionActions({ itemKey, item }: { readonly itemKey: string; readonly 
     run(async () => {
       const { response, attachedCount } = await attachImageWorkflows(api, store, {
         modelVersionId,
+        nsfw: includeNsfwImages,
         cursor: imageCursors[modelVersionId],
         limit: 100,
       });
@@ -109,6 +111,14 @@ function VersionActions({ itemKey, item }: { readonly itemKey: string; readonly 
   return (
     <div className="versions">
       <h3>バージョンと配布ファイル</h3>
+      <label className="inline">
+        <input
+          type="checkbox"
+          checked={includeNsfwImages}
+          onChange={(event) => setIncludeNsfwImages(event.target.checked)}
+        />
+        画像取得時に NSFW（成人向け）を含める
+      </label>
       {item.versions.length === 0 ? <p>バージョンの情報がありません。</p> : null}
       {item.versions.map((version) => (
         <div className="version" key={version.modelVersionId}>

@@ -16,6 +16,7 @@ export function LibraryPanel({
   const [packId, setPackId] = useState("");
   const [baseModel, setBaseModel] = useState("");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [includeNsfw, setIncludeNsfw] = useState(false);
   const deferredKeywords = useDeferredValue(keywords);
 
   const packOptions = useMemo(
@@ -35,9 +36,10 @@ export function LibraryPanel({
           packIds: packId === "" ? [] : [packId],
           baseModel: baseModel === "" ? null : baseModel,
           favoritesOnly,
+          includeNsfw,
         })
         .map((unit) => entryOfUnit(unit, state.notes[unit.key]?.favorite === true)),
-    [searcher, state, deferredKeywords, packId, baseModel, favoritesOnly],
+    [searcher, state, deferredKeywords, packId, baseModel, favoritesOnly, includeNsfw],
   );
 
   return (
@@ -73,6 +75,10 @@ export function LibraryPanel({
         <label className="inline">
           <input type="checkbox" checked={favoritesOnly} onChange={(event) => setFavoritesOnly(event.target.checked)} />
           お気に入りだけ
+        </label>
+        <label className="inline">
+          <input type="checkbox" checked={includeNsfw} onChange={(event) => setIncludeNsfw(event.target.checked)} />
+          NSFW（成人向け）を含める
         </label>
       </div>
       <p className="status" data-testid="result-count" aria-live="polite">

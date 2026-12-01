@@ -34,7 +34,7 @@ describe("startAppServer", () => {
   });
 
   // CWF-IF-001 TR-IF-03
-  it("ブラウザからの検索を Civitai へ中継し、browsingLevel=1 と types=Workflows を付ける", async () => {
+  it("ブラウザからの検索を Civitai へ中継し、IF-101 には nsfw=false・types=Workflows、IF-102 には browsingLevel=1 を付ける", async () => {
     const clock = fakeClock();
     const { fetch: upstream, calls } = fakeFetch((call) =>
       call.url.includes("/api/v1/images")
@@ -63,7 +63,8 @@ describe("startAppServer", () => {
     const searchParams = new URL(calls[0]?.url ?? "").searchParams;
     expect(new URL(calls[0]?.url ?? "").pathname).toBe("/api/v1/models");
     expect(searchParams.get("types")).toBe("Workflows");
-    expect(searchParams.get("browsingLevel")).toBe("1");
+    expect(searchParams.has("browsingLevel")).toBe(false);
+    expect(searchParams.get("nsfw")).toBe("false");
     expect(searchParams.get("query")).toBe("upscale");
     expect(searchParams.get("limit")).toBe("10");
     expect(searchParams.has("page")).toBe(false);
@@ -71,5 +72,11 @@ describe("startAppServer", () => {
     expect(imageParams.get("browsingLevel")).toBe("1");
     expect(imageParams.get("withMeta")).toBe("true");
     expect(imageParams.get("modelId")).toBe("1");
+
+    await fetch(`${base}/api/v1/workflows?query=upscale&nsfw=true`);
+    await fetch(`${base}/api/v1/image-workflows?modelId=1&nsfw=true`);
+
+    expect(new URL(calls[2]?.url ?? "").searchParams.get("nsfw")).toBe("true");
+    expect(new URL(calls[3]?.url ?? "").searchParams.get("browsingLevel")).toBe("31");
   });
 });
