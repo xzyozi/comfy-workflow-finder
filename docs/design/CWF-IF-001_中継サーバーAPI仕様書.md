@@ -5,7 +5,7 @@ document_number: "CWF-IF-001"
 document_role: "normative"
 ssot_scope: "external_interface"
 status: "draft"
-version: "0.3"
+version: "0.4"
 created_at: "2026-12-01"
 updated_at: "2026-12-01"
 author: "xzyozi"
@@ -261,8 +261,8 @@ related_documents:
 | IF-104 | IF-103 の `downloadUrl`。リダイレクトは Civitai と、その配布用ホストへの HTTPS に限って最大 5 回まで辿る                                                                    | 応答本文（zip）、`Content-Length`                                                                                                                                 |
 
 - 種別 `ComfyWorkflows` を IF-101 の `types` に加えるかは未決事項 #18 で決める。v0.1 の初期実装は `Workflows` だけを送る。
-- 実 API の確認により、`/api/v1/models`（IF-101）は `browsingLevel` を受け付けず（400 ZodError）`nsfw` で制御すること、`/api/v1/images`（IF-102）は `browsingLevel` を受け付けることを確認した。IF-101 の他パラメータの網羅確認は #27 で行う。
-- 配布用ホストの許可リストは CWF-DD-001 F-S03 を正本とする。
+- 実 API の確認により、`/api/v1/models`（IF-101）は `browsingLevel` を受け付けず（400 ZodError）`nsfw` で制御すること、`/api/v1/images`（IF-102）は `browsingLevel` を受け付けること、また `IF-102` は `modelId` 指定時などに `meta` が `{ id, meta: { comfy } }` の入れ子で返る場合があることを確認した。
+- 配布用ホストの許可リストは CWF-DD-001 F-S03 を正本とし、既定値には実 API で確認した `civitai.com`・`.civitai.com`（`b2.civitai.com` 等）・`.r2.cloudflarestorage.com` を含める。
 
 ---
 
@@ -316,3 +316,4 @@ related_documents:
 | Rev.0.1 | 2026-12-01 | xzyozi | 新規作成。#8〜#10、#15 の要件をもとに初版を作成                                                |
 | Rev.0.2 | 2026-12-01 | xzyozi | 実 API で `/api/v1/models` が `browsingLevel` に対し 400 を返すため、IF-101 は `nsfw` に変更   |
 | Rev.0.3 | 2026-12-01 | xzyozi | IF-001・IF-002 に `nsfw` パラメータを追加し、IF-001 応答へ `items[].nsfw` を追加（#31）        |
+| Rev.0.4 | 2026-12-01 | xzyozi | 実 API 確認結果を反映（IF-102 入れ子 `meta`、IF-104 配布ホスト既定値、#27）                  |

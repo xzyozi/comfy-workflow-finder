@@ -178,6 +178,19 @@ function modelVersionIdOf(image: Record<string, unknown>): number | null {
   return Array.isArray(image.modelVersionIds) ? positiveInteger(image.modelVersionIds[0]) : null;
 }
 
+/**
+ * `/api/v1/images` の `meta` は `modelId` 指定時などに `{ id, meta: { ... } }` の入れ子で返ることがある。
+ */
+function unwrapImageMeta(rawMeta: unknown): Record<string, unknown> | null {
+  if (!isPlainObject(rawMeta)) {
+    return null;
+  }
+  if ("meta" in rawMeta && typeof rawMeta.id === "number" && rawMeta.comfy === undefined) {
+    return isPlainObject(rawMeta.meta) ? rawMeta.meta : null;
+  }
+  return rawMeta;
+}
+
 /** IF-102 の応答から `meta.comfy` を解析し、IF-002 の形にする。画像ごとの失敗で処理を止めない。 */
 export function normalizeImagesResponse(body: unknown): ImageWorkflowsResponse {
   const { root, items } = itemsOf(body);
@@ -187,11 +200,15 @@ export function normalizeImagesResponse(body: unknown): ImageWorkflowsResponse {
   const workflows: ImageWorkflow[] = [];
 
   for (const image of items) {
-    if (!isPlainObject(image) || !isPlainObject(image.meta)) {
+    if (!isPlainObject(image)) {
+      continue;
+    }
+    const meta = unwrapImageMeta(image.meta);
+    if (meta === null) {
       continue;
     }
     withMeta += 1;
-    const comfy = image.meta.comfy;
+    const comfy = meta.comfy;
     if (comfy === undefined || comfy === null) {
       continue;
     }

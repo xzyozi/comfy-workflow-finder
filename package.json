@@ -23,6 +23,7 @@
     "typecheck": "npm run typecheck --workspace=@cwf/shared --workspace=@cwf/server --workspace=@cwf/web",
     "test": "vitest run",
     "test:e2e": "playwright test -c apps/web/playwright.config.ts",
+    "test:live": "node scripts/test-live.mjs",
     "build": "npm run build --if-present --workspace=@cwf/shared --workspace=@cwf/server --workspace=@cwf/web"
   },
   "devDependencies": {

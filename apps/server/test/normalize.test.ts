@@ -138,11 +138,13 @@ describe("normalizeImagesResponse", () => {
         { id: 3, url: "https://image.example/3.png", modelVersionId: 201, meta: { comfy: JSON.stringify({ prompt: API_PROMPT }) } },
         { id: 4, meta: { comfy: "{broken" } },
         { id: 5, url: "http://insecure.example/5.png", modelVersionIds: [202], meta: { comfy: { workflow: UI_WORKFLOW } } },
+        { id: 6, url: "https://image.example/6.png", meta: { id: 6, meta: { comfy: { workflow: UI_WORKFLOW } } } },
+        { id: 7, url: "https://image.example/7.png", meta: { id: 7, meta: null } },
       ],
       metadata: { nextCursor: "img-2" },
     });
 
-    expect(result.counts).toEqual({ fetched: 5, withMeta: 4, withComfy: 3, invalidComfy: 1 });
+    expect(result.counts).toEqual({ fetched: 7, withMeta: 5, withComfy: 4, invalidComfy: 1 });
     expect(result.workflows).toEqual([
       {
         civitaiImageId: 3,
@@ -155,6 +157,13 @@ describe("normalizeImagesResponse", () => {
         civitaiImageId: 5,
         imageUrl: null,
         civitaiModelVersionId: 202,
+        apiPrompt: null,
+        uiWorkflow: UI_WORKFLOW,
+      },
+      {
+        civitaiImageId: 6,
+        imageUrl: "https://image.example/6.png",
+        civitaiModelVersionId: null,
         apiPrompt: null,
         uiWorkflow: UI_WORKFLOW,
       },
