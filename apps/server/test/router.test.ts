@@ -116,7 +116,16 @@ describe("API", () => {
 
   it("未定義・重複・範囲外のパラメータを INVALID_PARAMETER にする", async () => {
     await start();
-    for (const query of ["unknown=1", "limit=0", "limit=101", "limit=abc", "query=a&query=b", "sort=Best", `query=${"a".repeat(201)}`]) {
+    for (const query of [
+      "unknown=1",
+      "limit=0",
+      "limit=101",
+      "limit=abc",
+      "query=a&query=b",
+      "sort=Best",
+      "nsfw=1",
+      `query=${"a".repeat(201)}`,
+    ]) {
       const response = await fetch(`${baseUrl}/api/v1/workflows?${query}`);
       expect(response.status, query).toBe(400);
       expect(await errorCodeOf(response), query).toBe("INVALID_PARAMETER");
@@ -126,7 +135,7 @@ describe("API", () => {
   it("検証したクエリで検索の処理を呼ぶ", async () => {
     const { calls } = await start();
     const response = await fetch(
-      `${baseUrl}/api/v1/workflows?query=upscale&baseModels=SDXL%201.0&baseModels=Pony&sort=Newest&cursor=abc`,
+      `${baseUrl}/api/v1/workflows?query=upscale&baseModels=SDXL%201.0&baseModels=Pony&sort=Newest&nsfw=true&cursor=abc`,
     );
 
     expect(response.status).toBe(200);
@@ -138,6 +147,7 @@ describe("API", () => {
         period: undefined,
         tag: undefined,
         username: undefined,
+        nsfw: true,
         cursor: "abc",
         limit: 100,
       },
@@ -147,15 +157,15 @@ describe("API", () => {
   it("画像の抽出は、絞り込み条件がちょうど1つのときだけ受け付ける", async () => {
     const { calls } = await start();
 
-    for (const query of ["", "modelId=1&modelVersionId=2", "modelId=0", "limit=201&modelId=1"]) {
+    for (const query of ["", "modelId=1&modelVersionId=2", "modelId=0", "limit=201&modelId=1", "modelId=1&nsfw=yes"]) {
       const response = await fetch(`${baseUrl}/api/v1/image-workflows?${query}`);
       expect(response.status, query).toBe(400);
     }
-    const ok = await fetch(`${baseUrl}/api/v1/image-workflows?modelVersionId=7&limit=200`);
+    const ok = await fetch(`${baseUrl}/api/v1/image-workflows?modelVersionId=7&nsfw=false&limit=200`);
 
     expect(ok.status).toBe(200);
     expect(calls.images).toEqual([
-      { modelId: undefined, modelVersionId: 7, baseModels: undefined, cursor: undefined, limit: 200 },
+      { modelId: undefined, modelVersionId: 7, baseModels: undefined, nsfw: false, cursor: undefined, limit: 200 },
     ]);
   });
 

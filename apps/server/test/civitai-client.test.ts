@@ -149,27 +149,35 @@ describe("CivitaiClient.getJson", () => {
   });
 
   // CWF-DD-001 TR-08
-  it("IF-101 には nsfw、IF-102 には browsingLevel を設定から必ず付け、呼び出し元から変えられない", async () => {
+  it("IF-101 は既定で nsfw（browsingLevel なし）、IF-102 は browsingLevel（nsfw なし）を付け、指定時は上書きできる", async () => {
     const { client, calls } = setup(() => jsonResponse({ items: [] }));
 
     await client.getJson(
       "IF-101",
       "/api/v1/models",
-      { types: "Workflows", browsingLevel: "31", nsfw: "true" },
+      { types: "Workflows", browsingLevel: "31", nsfw: "invalid" },
       "r1",
     );
-    await client.getJson("IF-102", "/api/v1/images", { withMeta: "true", browsingLevel: "31", nsfw: "true" }, "r2");
+    await client.getJson("IF-101", "/api/v1/models", { types: "Workflows", nsfw: "true" }, "r1b");
+    await client.getJson("IF-102", "/api/v1/images", { withMeta: "true", nsfw: "true" }, "r2");
+    await client.getJson("IF-102", "/api/v1/images", { withMeta: "true", browsingLevel: 31 }, "r2b");
     await client.getJson("IF-103", "/api/v1/model-versions/1", {}, "r3");
 
-    const modelParams = new URL(calls[0]?.url ?? "").searchParams;
-    expect(modelParams.has("browsingLevel")).toBe(false);
-    expect(modelParams.getAll("nsfw")).toEqual(["false"]);
+    const modelDefault = new URL(calls[0]?.url ?? "").searchParams;
+    expect(modelDefault.has("browsingLevel")).toBe(false);
+    expect(modelDefault.getAll("nsfw")).toEqual(["false"]);
 
-    const imageParams = new URL(calls[1]?.url ?? "").searchParams;
-    expect(imageParams.getAll("browsingLevel")).toEqual(["1"]);
-    expect(imageParams.has("nsfw")).toBe(false);
+    const modelExplicit = new URL(calls[1]?.url ?? "").searchParams;
+    expect(modelExplicit.getAll("nsfw")).toEqual(["true"]);
 
-    const versionParams = new URL(calls[2]?.url ?? "").searchParams;
+    const imageDefault = new URL(calls[2]?.url ?? "").searchParams;
+    expect(imageDefault.getAll("browsingLevel")).toEqual(["1"]);
+    expect(imageDefault.has("nsfw")).toBe(false);
+
+    const imageExplicit = new URL(calls[3]?.url ?? "").searchParams;
+    expect(imageExplicit.getAll("browsingLevel")).toEqual(["31"]);
+
+    const versionParams = new URL(calls[4]?.url ?? "").searchParams;
     expect(versionParams.has("browsingLevel")).toBe(false);
     expect(versionParams.has("nsfw")).toBe(false);
 

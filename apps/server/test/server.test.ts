@@ -72,5 +72,11 @@ describe("startAppServer", () => {
     expect(imageParams.get("browsingLevel")).toBe("1");
     expect(imageParams.get("withMeta")).toBe("true");
     expect(imageParams.get("modelId")).toBe("1");
+
+    await fetch(`${base}/api/v1/workflows?query=upscale&nsfw=true`);
+    await fetch(`${base}/api/v1/image-workflows?modelId=1&nsfw=true`);
+
+    expect(new URL(calls[2]?.url ?? "").searchParams.get("nsfw")).toBe("true");
+    expect(new URL(calls[3]?.url ?? "").searchParams.get("browsingLevel")).toBe("31");
   });
 });

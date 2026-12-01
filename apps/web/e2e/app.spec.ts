@@ -117,3 +117,16 @@ test("TR-16: 5,000 件の収集結果でキーワード検索の結果が 1 秒�
 
   expect(elapsedMs).toBeLessThan(1_000);
 });
+
+test("UI から NSFW（成人向け）の取得とライブラリ表示を切り替えられる", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("NSFW（成人向け）を含める").check();
+  await page.getByRole("button", { name: "取得する" }).click();
+  await expect(page.getByText("取得が完了しました（4 件、3 ページ）")).toBeVisible();
+  await expect(page.getByRole("button", { name: /\[NSFW\] Sample Workflow NSFW/ })).toBeVisible();
+
+  await page.getByRole("button", { name: "ライブラリ" }).click();
+  await expect(page.getByTestId("result-count")).toHaveText("3 件");
+  await page.getByLabel("NSFW（成人向け）を含める").check();
+  await expect(page.getByTestId("result-count")).toHaveText("4 件");
+});

@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { MODEL_PAGES, imagesFor } from "./mock-data.mjs";
+import { MODEL_PAGES, NSFW_EXTRA_ITEM, imagesFor } from "./mock-data.mjs";
 
 export const MOCK_PORT = 18788;
 export const APP_PORT = 18787;
@@ -21,9 +21,14 @@ function sendJson(res, status, body) {
 const mock = createServer((req, res) => {
   const url = new URL(req.url ?? "/", `http://127.0.0.1:${MOCK_PORT}`);
   if (url.pathname === "/api/v1/models") {
-    const page = MODEL_PAGES[url.searchParams.get("cursor") ?? ""];
+    const cursor = url.searchParams.get("cursor") ?? "";
+    const page = MODEL_PAGES[cursor];
     if (page === undefined) {
       sendJson(res, 400, { error: "unknown cursor" });
+      return;
+    }
+    if (cursor === "page-3" && url.searchParams.get("nsfw") === "true") {
+      sendJson(res, 200, { ...page, items: [...page.items, NSFW_EXTRA_ITEM] });
       return;
     }
     sendJson(res, 200, page);

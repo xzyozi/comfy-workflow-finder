@@ -36,6 +36,7 @@ function buildConditions(form: {
   readonly period: string;
   readonly tag: string;
   readonly username: string;
+  readonly nsfw: boolean;
 }): SearchConditions {
   const baseModels = form.baseModels
     .split(",")
@@ -50,6 +51,7 @@ function buildConditions(form: {
     period: period as WorkflowPeriod | undefined,
     tag: textOrUndefined(form.tag),
     username: textOrUndefined(form.username),
+    nsfw: form.nsfw,
   };
 }
 
@@ -70,6 +72,7 @@ export function SearchPanel({
   const [period, setPeriod] = useState("");
   const [tag, setTag] = useState("");
   const [username, setUsername] = useState("");
+  const [nsfw, setNsfw] = useState(false);
   const [mode, setMode] = useState<CollectionMode>("all");
   const [maxItems, setMaxItems] = useState(String(DEFAULT_MAX_ITEMS));
   const [startedAt, setStartedAt] = useState<string | null>(null);
@@ -95,7 +98,7 @@ export function SearchPanel({
     setStartedAt(new Date().toISOString());
     try {
       const outcome = await runner.start({
-        conditions: buildConditions({ query, baseModels, sort, period, tag, username }),
+        conditions: buildConditions({ query, baseModels, sort, period, tag, username, nsfw }),
         mode,
         maxItems: Number(maxItems),
       });
@@ -146,6 +149,10 @@ export function SearchPanel({
         <label>
           作者
           <input value={username} maxLength={64} onChange={(event) => setUsername(event.target.value)} />
+        </label>
+        <label className="inline">
+          <input type="checkbox" checked={nsfw} onChange={(event) => setNsfw(event.target.checked)} />
+          NSFW（成人向け）を含める
         </label>
         <fieldset>
           <legend>取得する範囲</legend>

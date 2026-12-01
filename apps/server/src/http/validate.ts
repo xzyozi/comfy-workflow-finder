@@ -93,6 +93,20 @@ function oneOf<T extends string>(params: URLSearchParams, key: string, allowed: 
   return found;
 }
 
+function optionalBoolean(params: URLSearchParams, key: string): boolean | undefined {
+  const value = single(params, key);
+  if (value === undefined) {
+    return undefined;
+  }
+  if (value === "true") {
+    return true;
+  }
+  if (value === "false") {
+    return false;
+  }
+  throw invalid(`${key} は true または false で指定してください`);
+}
+
 const SEARCH_KEYS: ReadonlySet<string> = new Set([
   "query",
   "baseModels",
@@ -100,6 +114,7 @@ const SEARCH_KEYS: ReadonlySet<string> = new Set([
   "period",
   "tag",
   "username",
+  "nsfw",
   "cursor",
   "limit",
 ]);
@@ -116,12 +131,13 @@ export function parseWorkflowSearch(params: URLSearchParams): WorkflowSearchQuer
     period,
     tag: text(params, "tag", 64),
     username: text(params, "username", 64),
+    nsfw: optionalBoolean(params, "nsfw"),
     cursor: text(params, "cursor", 512),
     limit: integer(params, "limit", 100, 100),
   };
 }
 
-const IMAGE_KEYS: ReadonlySet<string> = new Set(["modelId", "modelVersionId", "baseModels", "cursor", "limit"]);
+const IMAGE_KEYS: ReadonlySet<string> = new Set(["modelId", "modelVersionId", "baseModels", "nsfw", "cursor", "limit"]);
 
 /** IF-002 のクエリを検証する。 */
 export function parseImageWorkflows(params: URLSearchParams): ImageWorkflowsQuery {
@@ -138,6 +154,7 @@ export function parseImageWorkflows(params: URLSearchParams): ImageWorkflowsQuer
     modelVersionId:
       modelVersionIdRaw === undefined ? undefined : parsePositiveInteger(modelVersionIdRaw, "modelVersionId"),
     baseModels: models,
+    nsfw: optionalBoolean(params, "nsfw"),
     cursor: text(params, "cursor", 512),
     limit: integer(params, "limit", 100, 200),
   };

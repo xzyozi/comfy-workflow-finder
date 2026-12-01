@@ -28,11 +28,12 @@ export const XSS_DESCRIPTION = [
   '<a href="https://example.com/docs">docs</a>',
 ].join("");
 
-function model(id, name, description) {
+function model(id, name, description, nsfw = false) {
   return {
     id,
     name,
     description,
+    nsfw,
     type: "Workflows",
     tags: ["sample"],
     creator: { username: "sample-user" },
@@ -57,6 +58,8 @@ export const MODEL_PAGES = {
   "page-2": { items: [], metadata: { nextCursor: "page-3" } },
   "page-3": { items: [model(3, "Sample Workflow Three", "<p>three</p>")], metadata: {} },
 };
+
+export const NSFW_EXTRA_ITEM = model(4, "Sample Workflow NSFW", "<p>nsfw</p>", true);
 
 export function imagesFor(modelVersionId) {
   return {

@@ -154,6 +154,7 @@ export function normalizeModel(raw: unknown): WorkflowItem | null {
       allowDerivatives: typeof raw.allowDerivatives === "boolean" ? raw.allowDerivatives : null,
     },
     pageUrl: `${PAGE_URL_BASE}${civitaiModelId}`,
+    ...(typeof raw.nsfw === "boolean" ? { nsfw: raw.nsfw } : {}),
     versions: rawVersions
       .map(normalizeVersion)
       .filter((version): version is WorkflowVersion => version !== null),

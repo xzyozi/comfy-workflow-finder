@@ -115,7 +115,7 @@ related_documents:
 | `PORT`                        | 任意  | `8787`                | 待ち受けポート                                                                                                                                      |
 | `CIVITAI_API_TOKEN`           | 任意  | なし                  | Civitai API トークン（秘密情報）                                                                                                                    |
 | `CIVITAI_BASE_URL`            | 任意  | `https://civitai.com` | Civitai API の基点。テストでは模擬サーバーを指す                                                                                                    |
-| `CIVITAI_BROWSING_LEVEL`      | 任意  | `1`                   | 表示水準（1〜31、NFR-03）。`1` 以下で IF-101 は `nsfw=false`、2 以上で `nsfw=true` を送る。IF-102 にはこの値を `browsingLevel` として送る。UI からは変更できない |
+| `CIVITAI_BROWSING_LEVEL`      | 任意  | `1`                   | 表示水準の既定値（1〜31）。`1` 以下で IF-101 は `nsfw=false`、2 以上で `nsfw=true`、IF-102 にはこの値を `browsingLevel` として送る。UI から `nsfw` 指定がある場合はそちらを優先する |
 | `CIVITAI_REQUEST_INTERVAL_MS` | 任意  | `1000`                | リクエスト間隔                                                                                                                                      |
 | `CIVITAI_TIMEOUT_MS`          | 任意  | `30000`               | 1回の通信のタイムアウト                                                                                                                             |
 | `CIVITAI_MAX_RETRIES`         | 任意  | `3`                   | 再試行回数                                                                                                                                          |

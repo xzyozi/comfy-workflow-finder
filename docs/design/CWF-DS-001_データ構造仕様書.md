@@ -5,7 +5,7 @@ document_number: "CWF-DS-001"
 document_role: "normative"
 ssot_scope: "persistent_data"
 status: "draft"
-version: "0.2"
+version: "0.3"
 created_at: "2026-12-01"
 updated_at: "2026-12-01"
 author: "xzyozi"
@@ -123,6 +123,7 @@ erDiagram
 | `$.items[].thumbnailUrl`        | 文字列       |  必須  |   可   | なし         | `https://` で始まる                                              |                  |
 | `$.items[].license`             | オブジェクト |  必須  |  不可  | なし         | CWF-IF-001 IF-001 の `license` と同じ項目                        |                  |
 | `$.items[].pageUrl`             | 文字列       |  必須  |  不可  | なし         | `https://civitai.com/models/` で始まる                           |                  |
+| `$.items[].nsfw`                | 真偽値       |  任意  |  不可  | なし         | `true` / `false`                                                 | 未設定の旧データも有効 |
 | `$.items[].versions`            | 配列         |  必須  |  不可  | なし         | CWF-IF-001 IF-001 の `versions` と同じ項目                       |                  |
 
 Reducer は `itemKey = "model:{civitaiModelId}"` で上書きし、`fetchedAt` を更新する。同じページを2回追記しても状態は同じになる。
@@ -270,3 +271,4 @@ IndexedDB を同じオリジンの複数のタブから同時に使うと、各�
 | :------ | :--------- | :----- | :-------------------------------------------------------------------------------------------- |
 | Rev.0.1 | 2026-12-01 | xzyozi | 新規作成。#13、#16 の要件をもとに初版を作成                                                   |
 | Rev.0.2 | 2026-12-01 | xzyozi | §4.1 のロールバック方法を、control-sync-ui のビルド時取得（CWF-BD-001 Rev.0.2）に合わせて修正 |
+| Rev.0.3 | 2026-12-01 | xzyozi | `collection.itemsUpserted` の `items[].nsfw`（任意）を追加（#31）                              |
