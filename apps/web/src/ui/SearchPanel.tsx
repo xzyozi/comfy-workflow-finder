@@ -1,0 +1,197 @@
+// 検索画面（CWF-DD-001 F-W05、F-W01）。検索条件、全件取得の実行と中止、進み具合、今回取得した結果の一覧。
+import { WORKFLOW_PERIODS, WORKFLOW_SORTS, type WorkflowPeriod, type WorkflowSort } from "@cwf/shared";
+import { type FormEvent, useMemo, useState } from "react";
+import { type CollectionResult, DEFAULT_MAX_ITEMS, MAX_MAX_ITEMS } from "../app/collection-runner.js";
+import type { CollectionMode, SearchConditions, StopReason } from "../state/types.js";
+import { ResultList, entryOfItem } from "./ResultList.js";
+import { messageOf, useAppState, useCollectionProgress, useServices } from "./services.js";
+
+const STOP_MESSAGES: Readonly<Record<StopReason, string>> = {
+  COMPLETED: "取得が完了しました",
+  MAX_ITEMS_REACHED: "上限件数に達したため、途中で止めました",
+  EMPTY_PAGES_LIMIT: "結果のないページが続いたため、途中で止めました",
+  CURSOR_LOOP: "同じページが繰り返されたため、途中で止めました",
+  CANCELLED: "中止しました",
+  ERROR: "エラーのため、途中で止めました",
+};
+
+const STATE_LABELS = {
+  Idle: "待機中",
+  Fetching: "取得中",
+  Saving: "保存中",
+  Finished: "完了",
+  Failed: "失敗",
+  Cancelled: "中止",
+} as const;
+
+function textOrUndefined(value: string): string | undefined {
+  const trimmed = value.trim();
+  return trimmed === "" ? undefined : trimmed;
+}
+
+function buildConditions(form: {
+  readonly query: string;
+  readonly baseModels: string;
+  readonly sort: string;
+  readonly period: string;
+  readonly tag: string;
+  readonly username: string;
+}): SearchConditions {
+  const baseModels = form.baseModels
+    .split(",")
+    .map((model) => model.trim())
+    .filter((model) => model !== "");
+  const sort = WORKFLOW_SORTS.find((candidate) => candidate === form.sort);
+  const period = WORKFLOW_PERIODS.find((candidate) => candidate === form.period);
+  return {
+    query: textOrUndefined(form.query),
+    baseModels: baseModels.length > 0 ? baseModels.slice(0, 10) : undefined,
+    sort: sort as WorkflowSort | undefined,
+    period: period as WorkflowPeriod | undefined,
+    tag: textOrUndefined(form.tag),
+    username: textOrUndefined(form.username),
+  };
+}
+
+export function SearchPanel({
+  selectedKey,
+  onSelect,
+}: {
+  readonly selectedKey: string | null;
+  readonly onSelect: (key: string) => void;
+}) {
+  const { runner } = useServices();
+  const state = useAppState();
+  const progress = useCollectionProgress();
+
+  const [query, setQuery] = useState("");
+  const [baseModels, setBaseModels] = useState("");
+  const [sort, setSort] = useState("");
+  const [period, setPeriod] = useState("");
+  const [tag, setTag] = useState("");
+  const [username, setUsername] = useState("");
+  const [mode, setMode] = useState<CollectionMode>("all");
+  const [maxItems, setMaxItems] = useState(String(DEFAULT_MAX_ITEMS));
+  const [startedAt, setStartedAt] = useState<string | null>(null);
+  const [result, setResult] = useState<CollectionResult | null>(null);
+  const [failure, setFailure] = useState<string | null>(null);
+
+  const running = progress.state !== "Idle";
+
+  const fetchedEntries = useMemo(() => {
+    if (startedAt === null) {
+      return [];
+    }
+    return Object.entries(state.items)
+      .filter(([, item]) => item.fetchedAt >= startedAt)
+      .sort(([, a], [, b]) => b.stats.downloadCount - a.stats.downloadCount)
+      .map(([key, item]) => entryOfItem(key, item, state.notes[key]?.favorite === true));
+  }, [state.items, state.notes, startedAt]);
+
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setResult(null);
+    setFailure(null);
+    setStartedAt(new Date().toISOString());
+    try {
+      const outcome = await runner.start({
+        conditions: buildConditions({ query, baseModels, sort, period, tag, username }),
+        mode,
+        maxItems: Number(maxItems),
+      });
+      setResult(outcome);
+    } catch (error) {
+      setFailure(messageOf(error));
+    }
+  };
+
+  return (
+    <section aria-labelledby="search-heading">
+      <h2 id="search-heading">Civitai から取得</h2>
+      <form className="form" onSubmit={onSubmit}>
+        <label>
+          キーワード
+          <input value={query} maxLength={200} onChange={(event) => setQuery(event.target.value)} />
+        </label>
+        <label>
+          ベースモデル（カンマ区切り）
+          <input value={baseModels} onChange={(event) => setBaseModels(event.target.value)} />
+        </label>
+        <label>
+          並び順
+          <select value={sort} onChange={(event) => setSort(event.target.value)}>
+            <option value="">指定しない</option>
+            {WORKFLOW_SORTS.map((value) => (
+              <option key={value} value={value}>
+                {value}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          期間
+          <select value={period} onChange={(event) => setPeriod(event.target.value)}>
+            <option value="">指定しない</option>
+            {WORKFLOW_PERIODS.map((value) => (
+              <option key={value} value={value}>
+                {value}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          タグ
+          <input value={tag} maxLength={64} onChange={(event) => setTag(event.target.value)} />
+        </label>
+        <label>
+          作者
+          <input value={username} maxLength={64} onChange={(event) => setUsername(event.target.value)} />
+        </label>
+        <fieldset>
+          <legend>取得する範囲</legend>
+          <label>
+            <input type="radio" name="mode" checked={mode === "all"} onChange={() => setMode("all")} />
+            全件取得
+          </label>
+          <label>
+            <input type="radio" name="mode" checked={mode === "onePage"} onChange={() => setMode("onePage")} />
+            1ページだけ
+          </label>
+        </fieldset>
+        <label>
+          上限件数
+          <input
+            type="number"
+            min={1}
+            max={MAX_MAX_ITEMS}
+            value={maxItems}
+            disabled={mode !== "all"}
+            onChange={(event) => setMaxItems(event.target.value)}
+          />
+        </label>
+        <div className="actions">
+          <button type="submit" disabled={running}>
+            取得する
+          </button>
+          <button type="button" disabled={!running} onClick={() => runner.cancel()}>
+            中止する
+          </button>
+        </div>
+      </form>
+
+      <p className="status" aria-live="polite">
+        {running
+          ? `${STATE_LABELS[progress.state]}: ${progress.itemCount} 件 / ${progress.pageCount} ページ`
+          : result === null
+            ? ""
+            : `${STOP_MESSAGES[result.stopReason]}（${result.itemCount} 件、${result.pageCount} ページ）`}
+      </p>
+      {result?.error ? <p className="error">{result.error.message}</p> : null}
+      {failure === null ? null : <p className="error">{failure}</p>}
+
+      {startedAt === null ? null : (
+        <ResultList entries={fetchedEntries} selectedKey={selectedKey} onSelect={onSelect} />
+      )}
+    </section>
+  );
+}
