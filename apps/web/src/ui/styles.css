@@ -126,19 +126,14 @@ a {
   font-weight: 600;
 }
 
-/* レイアウト */
+/* レイアウト（一覧は全幅、詳細はモーダル） */
 .layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: 1.25rem;
   max-width: 1520px;
   margin: 0 auto;
   padding: 1.25rem;
-  align-items: start;
 }
 
-.panel,
-.detail {
+.panel {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -146,32 +141,60 @@ a {
   box-shadow: var(--shadow);
 }
 
-@media (min-width: 961px) {
-  .detail {
-    position: sticky;
-    top: 4.5rem;
-    max-height: calc(100vh - 5.75rem);
-    overflow-y: auto;
-  }
-}
-
 @media (max-width: 960px) {
   .layout {
-    grid-template-columns: minmax(0, 1fr);
     padding: 0.75rem;
   }
 }
 
 .panel h2,
-.detail h2 {
+.detail-dialog h2 {
   font-size: 1.1rem;
   margin: 0 0 0.9rem;
 }
 
 .panel h3,
-.detail h3 {
+.detail-dialog h3 {
   font-size: 0.98rem;
   margin: 1.25rem 0 0.6rem;
+}
+
+/* 折りたたみ式の条件欄 */
+.filter-panel {
+  margin-bottom: 0.75rem;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  margin-bottom: 0.75rem;
+}
+
+.filter-panel.collapsed .filter-bar {
+  margin-bottom: 0;
+}
+
+.filter-bar h2 {
+  margin: 0;
+}
+
+.filter-summary {
+  flex: 1 1 12rem;
+  min-width: 0;
+  font-size: 0.86rem;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.filter-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-left: auto;
 }
 
 /* フォーム・コントロール */
@@ -317,6 +340,11 @@ button {
   border-color: var(--accent-hover);
 }
 
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -384,72 +412,214 @@ button {
   color: var(--muted);
 }
 
-/* 結果一覧 */
+/* カード一覧（docs/analysis/Civitai風カードUIフォーマット.md §3.2）。列数は --card-columns だけで変える。 */
 .results {
+  --card-columns: 4;
   list-style: none;
   margin: 0.5rem 0 0;
   padding: 0;
   display: grid;
-  gap: 0.5rem;
+  grid-template-columns: repeat(var(--card-columns), minmax(0, 1fr));
+  gap: 1rem;
 }
 
-.result {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
+@media (max-width: 1200px) {
+  .results {
+    --card-columns: 3;
+  }
+}
+
+@media (max-width: 900px) {
+  .results {
+    --card-columns: 2;
+  }
+}
+
+@media (max-width: 560px) {
+  .results {
+    --card-columns: 1;
+  }
+}
+
+.card {
+  position: relative;
+  display: block;
   width: 100%;
-  padding: 0.6rem;
+  aspect-ratio: 7 / 9;
+  padding: 0;
+  overflow: hidden;
   text-align: left;
+  color: #ffffff;
   background: var(--surface-2);
-  color: var(--text);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
   cursor: pointer;
-  transition: border-color 0.15s, background-color 0.15s;
 }
 
-.result:hover {
-  border-color: var(--accent);
+.card.selected {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 
-.result.selected {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.thumb {
-  flex: none;
-  width: 76px;
-  height: 76px;
-  border-radius: 6px;
+.card-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  border: 1px solid var(--border);
+  object-position: top center;
+  transition: transform 400ms ease;
 }
 
-.thumb.placeholder {
+.card:hover .card-image,
+.card:focus-visible .card-image {
+  transform: scale(1.05);
+}
+
+.card-noimage {
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--surface);
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 0.9rem;
 }
 
-.result-text {
+.card-header,
+.card-footer {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  padding: 0.5rem;
+}
+
+.card-header {
+  top: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+
+.card-footer {
+  bottom: 0;
   display: grid;
+  justify-items: start;
+  gap: 0.3rem;
+  padding-top: 3rem;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.25rem;
   min-width: 0;
 }
 
-.result-name {
-  font-weight: 600;
-  font-size: 0.94rem;
-  overflow-wrap: anywhere;
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 100%;
+  height: 1.6rem;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.result-meta {
-  font-size: 0.82rem;
-  color: var(--muted);
+.chip-nsfw {
+  background: rgba(220, 38, 38, 0.85);
+}
+
+.chip-pack {
+  background: rgba(22, 163, 74, 0.75);
+}
+
+.chip-favorite {
+  color: #facc15;
+}
+
+.creator-pill {
+  max-width: 100%;
+  padding: 0.1rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.8);
+}
+
+/* 詳細のモーダル */
+.detail-dialog {
+  width: min(1200px, calc(100vw - 2rem));
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  overflow-y: auto;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+.detail-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+body:has(.detail-dialog[open]) {
+  overflow: hidden;
+}
+
+.detail-dialog .detail-body {
+  padding: 0 1.25rem 1.25rem;
+}
+
+.detail-dialog .detail-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-top: 1rem;
+  background: var(--surface);
+}
+
+@media (min-width: 900px) {
+  .item-info:has(.hero) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
+  }
+
+  .item-info:has(.hero) .hero {
+    grid-row: span 2;
+    position: sticky;
+    top: 4.5rem;
+    width: 100%;
+    max-height: 70vh;
+  }
 }
 
 .tag-row {

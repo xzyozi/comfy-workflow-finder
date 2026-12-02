@@ -1,15 +1,19 @@
-// サムネイル付きの結果一覧（CWF-DD-001 F-W05）。
+// サムネイル主体のカード一覧（CWF-DD-001 F-W05、docs/analysis/Civitai風カードUIフォーマット.md §3.3）。
 import type { SearchUnit } from "../app/search.js";
 import type { ItemRecord } from "../state/types.js";
 
 /** 一度に描画する件数の上限。件数が多い場合も表示を速く保つ。 */
 export const RENDER_LIMIT = 200;
 
+/** カードに出すカスタムノードパックの数。残りは件数で示す。 */
+const CARD_PACK_LIMIT = 2;
+
 export interface ResultEntry {
   readonly key: string;
   readonly name: string;
   readonly creator: string | null;
   readonly downloadCount: number;
+  readonly thumbsUpCount: number;
   readonly thumbnailUrl: string | null;
   readonly baseModels: readonly string[];
   readonly packs: readonly string[];
@@ -23,6 +27,7 @@ export function entryOfItem(key: string, item: ItemRecord, favorite: boolean, pa
     name: item.name,
     creator: item.creatorUsername,
     downloadCount: item.stats.downloadCount,
+    thumbsUpCount: item.stats.thumbsUpCount,
     thumbnailUrl: item.thumbnailUrl,
     baseModels: item.baseModels,
     packs,
@@ -45,12 +50,99 @@ export function entryOfUnit(unit: SearchUnit, favorite: boolean): ResultEntry {
     name,
     creator: null,
     downloadCount: 0,
+    thumbsUpCount: 0,
     thumbnailUrl: document?.source.kind === "image" ? document.source.imageUrl : null,
     baseModels: [],
     packs: unit.packs,
     favorite,
     nsfw: false,
   };
+}
+
+const compactNumber = new Intl.NumberFormat("ja-JP", { notation: "compact", maximumFractionDigits: 1 });
+
+/** カードのアクセシブルな名前。画面の表示順ではなく、読み上げで要点が伝わる順にする。 */
+function labelOf(entry: ResultEntry): string {
+  const prefix = `${entry.favorite ? "★ " : ""}${entry.nsfw ? "[NSFW] " : ""}`;
+  const details = [entry.creator ?? "作者不明"];
+  if (entry.downloadCount > 0) {
+    details.push(`DL ${entry.downloadCount.toLocaleString("ja-JP")}`);
+  }
+  return `${prefix}${entry.name}（${details.join("、")}）`;
+}
+
+function Card({
+  entry,
+  selected,
+  onSelect,
+}: {
+  readonly entry: ResultEntry;
+  readonly selected: boolean;
+  readonly onSelect: (key: string) => void;
+}) {
+  const [firstModel, ...otherModels] = entry.baseModels;
+  const shownPacks = entry.packs.slice(0, CARD_PACK_LIMIT);
+  const hiddenPackCount = entry.packs.length - shownPacks.length;
+
+  return (
+    <button
+      type="button"
+      className={selected ? "card selected" : "card"}
+      aria-haspopup="dialog"
+      aria-label={labelOf(entry)}
+      onClick={() => onSelect(entry.key)}
+    >
+      {entry.thumbnailUrl === null ? (
+        <span className="card-noimage">画像なし</span>
+      ) : (
+        <img className="card-image" src={entry.thumbnailUrl} alt="" loading="lazy" referrerPolicy="no-referrer" />
+      )}
+      <span className="card-header">
+        <span className="chip-row">
+          {firstModel === undefined ? null : (
+            <span className="chip">
+              {firstModel}
+              {otherModels.length > 0 ? ` +${otherModels.length}` : ""}
+            </span>
+          )}
+          {entry.nsfw ? <span className="chip chip-nsfw">NSFW</span> : null}
+        </span>
+        {entry.favorite ? (
+          <span className="chip chip-favorite" title="お気に入り">
+            ★
+          </span>
+        ) : null}
+      </span>
+      <span className="card-footer">
+        <span className="creator-pill">{entry.creator ?? "作者不明"}</span>
+        <span className="card-title">{entry.name}</span>
+        {shownPacks.length > 0 ? (
+          <span className="chip-row">
+            {shownPacks.map((pack) => (
+              <span key={pack} className="chip chip-pack">
+                {pack}
+              </span>
+            ))}
+            {hiddenPackCount > 0 ? <span className="chip">+{hiddenPackCount}</span> : null}
+          </span>
+        ) : null}
+        {entry.downloadCount > 0 || entry.thumbsUpCount > 0 ? (
+          <span className="chip-row">
+            {entry.downloadCount > 0 ? (
+              <span className="chip" title={`ダウンロード ${entry.downloadCount.toLocaleString("ja-JP")}`}>
+                ⬇ {compactNumber.format(entry.downloadCount)}
+              </span>
+            ) : null}
+            {entry.thumbsUpCount > 0 ? (
+              <span className="chip" title={`高評価 ${entry.thumbsUpCount.toLocaleString("ja-JP")}`}>
+                👍 {compactNumber.format(entry.thumbsUpCount)}
+              </span>
+            ) : null}
+          </span>
+        ) : null}
+      </span>
+    </button>
+  );
 }
 
 export function ResultList({
@@ -76,50 +168,7 @@ export function ResultList({
       <ul className="results">
         {shown.map((entry) => (
           <li key={entry.key}>
-            <button
-              type="button"
-              className={entry.key === selectedKey ? "result selected" : "result"}
-              aria-pressed={entry.key === selectedKey}
-              onClick={() => onSelect(entry.key)}
-            >
-              {entry.thumbnailUrl === null ? (
-                <span className="thumb placeholder">画像なし</span>
-              ) : (
-                <img
-                  className="thumb"
-                  src={entry.thumbnailUrl}
-                  alt=""
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                  width={76}
-                  height={76}
-                />
-              )}
-              <span className="result-text">
-                <span className="result-name">
-                  {entry.favorite ? "★ " : ""}
-                  {entry.nsfw ? <span className="badge badge-nsfw">[NSFW] </span> : null}
-                  {entry.name}
-                </span>
-                <span className="result-meta">
-                  {entry.creator ?? "作者不明"} ・ DL {entry.downloadCount.toLocaleString("ja-JP")}
-                </span>
-                {entry.baseModels.length > 0 || entry.packs.length > 0 ? (
-                  <span className="tag-row">
-                    {entry.baseModels.map((model) => (
-                      <span key={model} className="badge badge-muted">
-                        {model}
-                      </span>
-                    ))}
-                    {entry.packs.slice(0, 3).map((pack) => (
-                      <span key={pack} className="badge badge-ok">
-                        {pack}
-                      </span>
-                    ))}
-                  </span>
-                ) : null}
-              </span>
-            </button>
+            <Card entry={entry} selected={entry.key === selectedKey} onSelect={onSelect} />
           </li>
         ))}
       </ul>

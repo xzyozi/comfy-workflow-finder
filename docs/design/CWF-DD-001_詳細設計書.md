@@ -5,9 +5,9 @@ document_number: "CWF-DD-001"
 document_role: "normative"
 ssot_scope: "module_behavior"
 status: "draft"
-version: "0.7"
+version: "0.8"
 created_at: "2026-12-01"
-updated_at: "2026-12-01"
+updated_at: "2026-12-02"
 author: "xzyozi"
 owner: "xzyozi"
 purpose: "ComfyUI ワークフロー検索ツール v0.1 の各機能について、入出力 DTO、処理手順、状態遷移、失敗時の契約、暫定値を定め、実装とテストの根拠にするため"
@@ -213,6 +213,7 @@ CWF-BD-001 §2.2 の構成要素 C-00〜C-09 を、機能単位（F-C: 共有定
 #### 機能契約（機能ID: F-W05 UI）
 
 - **画面構成**: 検索（検索条件、全件取得の実行と中止、進み具合、結果一覧）、ライブラリ（収集結果の横断検索、お気に入り、メモ）、詳細（概要、利用条件、依存関係、ワークフロー JSON の操作）、データ（書き出し、読み込み）の4つとする。
+- **一覧と詳細の表示**: 結果一覧はサムネイル主体のカードを格子状に並べ、カードを選ぶと詳細をモーダルで開く。検索とライブラリの条件欄は折りたためる。寸法・配色・部品構成は [Civitai風カードUIフォーマット](../analysis/Civitai風カードUIフォーマット.md) を参照する。
 - **状態の購読**: `DomainStore` の `subscribe` と `getSnapshot` を React の `useSyncExternalStore` に渡して購読する。
 - **説明文 HTML の表示**: DOMPurify で無害化してから表示する。`script`、`style`、`iframe`、`object`、`embed`、`form`、`img` の要素と、`on` で始まる属性、`javascript:` などの URL を除く。リンクは `target="_blank"` と `rel="noopener noreferrer"` を付ける。
 - **ワークフロー JSON の操作**: コピーと保存は、画面用形式があればそれを使う。実行用形式しかない場合は「実行用形式（ComfyUI の画面には直接読み込めない）」と表示したうえで保存できる。保存は2スペースの字下げをした UTF-8 の JSON とする。
@@ -459,3 +460,4 @@ sequenceDiagram
 | Rev.0.5 | 2026-12-01 | xzyozi | F-S02 の IF-101 を `browsingLevel` から `nsfw` へ変更（Civitai `/api/v1/models` が `browsingLevel` に対し 400 ZodError を返すため）          |
 | Rev.0.6 | 2026-12-01 | xzyozi | UI から NSFW の取得・表示を切り替えられるよう F-S02・F-W02・TR-08 を更新（#31）                                                               |
 | Rev.0.7 | 2026-12-01 | xzyozi | §1.3 の暫定値を実 API 確認結果に基づき確定（#20）                                                                                               |
+| Rev.0.8 | 2026-12-02 | xzyozi | F-W05 に一覧のカード表示・詳細のモーダル表示・条件欄の折りたたみを追加                                                                           |

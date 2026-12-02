@@ -1,8 +1,9 @@
 // 検索画面（CWF-DD-001 F-W05、F-W01）。検索条件、全件取得の実行と中止、進み具合、今回取得した結果の一覧。
 import { WORKFLOW_PERIODS, WORKFLOW_SORTS, type WorkflowPeriod, type WorkflowSort } from "@cwf/shared";
-import { type FormEvent, useMemo, useState } from "react";
+import { type FormEvent, useId, useMemo, useState } from "react";
 import { type CollectionResult, DEFAULT_MAX_ITEMS, MAX_MAX_ITEMS } from "../app/collection-runner.js";
 import type { CollectionMode, SearchConditions, StopReason } from "../state/types.js";
+import { FilterPanel, summaryOf } from "./FilterPanel.js";
 import { ResultList, entryOfItem } from "./ResultList.js";
 import { messageOf, useAppState, useCollectionProgress, useServices } from "./services.js";
 
@@ -80,6 +81,18 @@ export function SearchPanel({
   const [failure, setFailure] = useState<string | null>(null);
 
   const running = progress.state !== "Idle";
+  const formId = useId();
+
+  const { summary, count } = summaryOf([
+    query.trim() === "" ? null : `キーワード: ${query.trim()}`,
+    baseModels.trim() === "" ? null : `ベースモデル: ${baseModels.trim()}`,
+    sort === "" ? null : `並び順: ${sort}`,
+    period === "" ? null : `期間: ${period}`,
+    tag.trim() === "" ? null : `タグ: ${tag.trim()}`,
+    username.trim() === "" ? null : `作者: ${username.trim()}`,
+    mode === "onePage" ? "1ページだけ" : maxItems === String(DEFAULT_MAX_ITEMS) ? null : `上限 ${maxItems} 件`,
+    nsfw ? "NSFW を含む" : null,
+  ]);
 
   const fetchedEntries = useMemo(() => {
     if (startedAt === null) {
@@ -110,102 +123,119 @@ export function SearchPanel({
 
   return (
     <section aria-labelledby="search-heading">
-      <h2 id="search-heading">Civitai から取得</h2>
-      <form className="form" onSubmit={onSubmit}>
-        <div className="form-grid">
-          <label>
-            キーワード
-            <input
-              value={query}
-              maxLength={200}
-              placeholder="例: upscale, WAN2.1, Flux"
-              onChange={(event) => setQuery(event.target.value)}
-            />
-          </label>
-          <label>
-            ベースモデル（カンマ区切り）
-            <input
-              value={baseModels}
-              placeholder="例: SDXL 1.0, Flux.1 D"
-              onChange={(event) => setBaseModels(event.target.value)}
-            />
-          </label>
-        </div>
-
-        <details className="advanced-filters">
-          <summary>詳細条件（並び順・期間・タグ・作者・上限件数）</summary>
+      <FilterPanel
+        headingId="search-heading"
+        heading="Civitai から取得"
+        summary={summary}
+        activeCount={count}
+        collapsedActions={
+          running ? (
+            <button className="btn" type="button" onClick={() => runner.cancel()}>
+              中止する
+            </button>
+          ) : (
+            <button className="btn btn-primary" type="submit" form={formId}>
+              取得する
+            </button>
+          )
+        }
+      >
+        <form id={formId} className="form" onSubmit={onSubmit}>
           <div className="form-grid">
             <label>
-              並び順
-              <select value={sort} onChange={(event) => setSort(event.target.value)}>
-                <option value="">指定しない</option>
-                {WORKFLOW_SORTS.map((value) => (
-                  <option key={value} value={value}>
-                    {value}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              期間
-              <select value={period} onChange={(event) => setPeriod(event.target.value)}>
-                <option value="">指定しない</option>
-                {WORKFLOW_PERIODS.map((value) => (
-                  <option key={value} value={value}>
-                    {value}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              タグ
-              <input value={tag} maxLength={64} onChange={(event) => setTag(event.target.value)} />
-            </label>
-            <label>
-              作者
-              <input value={username} maxLength={64} onChange={(event) => setUsername(event.target.value)} />
-            </label>
-            <label>
-              上限件数
+              キーワード
               <input
-                type="number"
-                min={1}
-                max={MAX_MAX_ITEMS}
-                value={maxItems}
-                disabled={mode !== "all"}
-                onChange={(event) => setMaxItems(event.target.value)}
+                value={query}
+                maxLength={200}
+                placeholder="例: upscale, WAN2.1, Flux"
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </label>
+            <label>
+              ベースモデル（カンマ区切り）
+              <input
+                value={baseModels}
+                placeholder="例: SDXL 1.0, Flux.1 D"
+                onChange={(event) => setBaseModels(event.target.value)}
               />
             </label>
           </div>
-        </details>
 
-        <div className="form-checks">
-          <fieldset>
-            <legend>取得する範囲</legend>
-            <label>
-              <input type="radio" name="mode" checked={mode === "all"} onChange={() => setMode("all")} />
-              全件取得
-            </label>
-            <label>
-              <input type="radio" name="mode" checked={mode === "onePage"} onChange={() => setMode("onePage")} />
-              1ページだけ
-            </label>
-          </fieldset>
-          <label className="inline">
-            <input type="checkbox" checked={nsfw} onChange={(event) => setNsfw(event.target.checked)} />
-            NSFW（成人向け）を含める
-          </label>
-        </div>
+          <details className="advanced-filters">
+            <summary>詳細条件（並び順・期間・タグ・作者・上限件数）</summary>
+            <div className="form-grid">
+              <label>
+                並び順
+                <select value={sort} onChange={(event) => setSort(event.target.value)}>
+                  <option value="">指定しない</option>
+                  {WORKFLOW_SORTS.map((value) => (
+                    <option key={value} value={value}>
+                      {value}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                期間
+                <select value={period} onChange={(event) => setPeriod(event.target.value)}>
+                  <option value="">指定しない</option>
+                  {WORKFLOW_PERIODS.map((value) => (
+                    <option key={value} value={value}>
+                      {value}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                タグ
+                <input value={tag} maxLength={64} onChange={(event) => setTag(event.target.value)} />
+              </label>
+              <label>
+                作者
+                <input value={username} maxLength={64} onChange={(event) => setUsername(event.target.value)} />
+              </label>
+              <label>
+                上限件数
+                <input
+                  type="number"
+                  min={1}
+                  max={MAX_MAX_ITEMS}
+                  value={maxItems}
+                  disabled={mode !== "all"}
+                  onChange={(event) => setMaxItems(event.target.value)}
+                />
+              </label>
+            </div>
+          </details>
 
-        <div className="actions">
-          <button className="btn btn-primary" type="submit" disabled={running}>
-            {running ? "取得中…" : "取得する"}
-          </button>
-          <button className="btn" type="button" disabled={!running} onClick={() => runner.cancel()}>
-            中止する
-          </button>
-        </div>
-      </form>
+          <div className="form-checks">
+            <fieldset>
+              <legend>取得する範囲</legend>
+              <label>
+                <input type="radio" name="mode" checked={mode === "all"} onChange={() => setMode("all")} />
+                全件取得
+              </label>
+              <label>
+                <input type="radio" name="mode" checked={mode === "onePage"} onChange={() => setMode("onePage")} />
+                1ページだけ
+              </label>
+            </fieldset>
+            <label className="inline">
+              <input type="checkbox" checked={nsfw} onChange={(event) => setNsfw(event.target.checked)} />
+              NSFW（成人向け）を含める
+            </label>
+          </div>
+
+          <div className="actions">
+            <button className="btn btn-primary" type="submit" disabled={running}>
+              {running ? "取得中…" : "取得する"}
+            </button>
+            <button className="btn" type="button" disabled={!running} onClick={() => runner.cancel()}>
+              中止する
+            </button>
+          </div>
+        </form>
+      </FilterPanel>
 
       <p className={running ? "status running" : "status"} aria-live="polite">
         {running

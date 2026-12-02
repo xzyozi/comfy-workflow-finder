@@ -29,6 +29,36 @@ test("TR-21: 検索 → 一覧 → 詳細 → JSON 保存", async ({ page }) => 
   expect(JSON.parse(await readFile(downloadedPath, "utf8"))).toEqual(UI_WORKFLOW);
 });
 
+test("詳細はモーダルで開き、Esc キーと閉じるボタンで閉じる", async ({ page }) => {
+  await collect(page);
+  await expect(page.locator(".results .card")).toHaveCount(3);
+
+  const card = page.getByRole("button", { name: /Sample Workflow One/ });
+  const dialog = page.getByRole("dialog");
+  await card.click();
+  await expect(dialog.getByRole("heading", { name: "Sample Workflow One" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+
+  await card.click();
+  await dialog.getByRole("button", { name: "閉じる" }).click();
+  await expect(dialog).toHaveCount(0);
+});
+
+test("検索条件を折りたたむと要約を表示し、折りたたんだまま取得できる", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("キーワード").fill("sample");
+  await page.getByRole("button", { name: "▲ 条件を隠す" }).click();
+
+  await expect(page.getByLabel("キーワード")).toBeHidden();
+  await expect(page.getByText("キーワード: sample")).toBeVisible();
+  await page.getByRole("button", { name: "取得する" }).click();
+  await expect(page.getByText("取得が完了しました（3 件、3 ページ）")).toBeVisible();
+
+  await page.getByRole("button", { name: "▼ 条件を表示（1）" }).click();
+  await expect(page.getByLabel("キーワード")).toHaveValue("sample");
+});
+
 test("TR-22: 説明文 HTML のスクリプトとイベント属性を実行しない", async ({ page }) => {
   await collect(page);
   await page.getByRole("button", { name: /Sample Workflow One/ }).click();
