@@ -36,7 +36,7 @@ jobs:
 
       - name: Setup Node.js 20
         if: steps.check_pkg.outputs.has_pkg == 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           # CWF-ENV-001 §4.1: CI は Node.js 20 系で実行する。
           node-version: '20'
